@@ -13,12 +13,15 @@ book: the-hum
     {% include buy.html book=hum %}
     <p class="inside-link"><a href="{{ '/inside/' | relative_url }}">See the contents and read six passages</a></p>
   </div>
+  <div class="book-col">
   <div class="book">
     <span class="hum" aria-hidden="true"></span>
     <picture>
       <source srcset="{{ hum.cover_webp | relative_url }}" type="image/webp">
       <img src="{{ hum.cover | relative_url }}" width="562" height="900" fetchpriority="high" alt="Cover of {{ site.title }}: {{ site.subtitle }}">
     </picture>
+  </div>
+  {% include sidebar.html %}
   </div>
 </section>
 
