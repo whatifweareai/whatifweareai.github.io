@@ -19,6 +19,8 @@ Newest entry first. No secrets here: names and IDs only.
 
 **Undo:** revert the merge commit on `main`.
 
+**Fix after deploy (same day):** browsers that had the old `style.css` cached (Pages sends `max-age=600`) showed the new pages unstyled. The stylesheet link now carries `?v=<build time>`, so every deploy changes the URL.
+
 **Still open (for the site owner, in Google Search Console):** see the PR description: verify the `whatifweareai.com` property if not done, submit `https://whatifweareai.com/sitemap.xml`, and request indexing of `https://whatifweareai.com/dropout/`. When the paperback's new 206-page interior is uploaded, the price may change: update `_data/books.yml`.
 
 ## 2026-11-10: Umami Cloud replaces Google Analytics

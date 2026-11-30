@@ -7,13 +7,13 @@
 {% include seo.html %}
 <meta name="theme-color" content="#0D1B36">
 <link rel="preload" href="{{ '/assets/fonts/literata.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+{%- comment -%} The build time in the URL makes browsers fetch the new stylesheet after each deploy (Pages caches files for 10 minutes). {%- endcomment %}
+<link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M%S' }}">
 {% include analytics.html %}
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
 <div class="page">
-{% include sidebar.html %}
 <div class="content">
 <main id="main" tabindex="-1">
 {{ content }}

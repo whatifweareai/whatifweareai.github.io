@@ -20,12 +20,15 @@ book: dropout
     <p class="byline">by {{ site.author }}</p>
     {% include buy.html book=book %}
   </div>
+  <div class="book-col">
   <div class="book">
     <span class="perforation" aria-hidden="true"></span>
     <picture>
       <source srcset="{{ book.cover_webp | relative_url }}" type="image/webp">
       <img src="{{ book.cover | relative_url }}" width="562" height="900" fetchpriority="high" alt="Cover of {{ book.title }}: {{ book.subtitle }} by {{ site.author }}. A dot-matrix printout on a dark background, under the line: {{ book.tagline }}">
     </picture>
+  </div>
+  {% include sidebar.html %}
   </div>
 </section>
 

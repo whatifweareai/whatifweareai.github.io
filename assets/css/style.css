@@ -227,78 +227,47 @@ main h3 { margin: 0 0 .5rem; font: italic 400 1.125rem/1.5 "Literata", Georgia, 
 .skip:focus { left: 1rem; }
 main:focus { outline: none; }
 
-/* The shelf: both books and their pages. A top bar by default, a sidebar from 75rem up. */
+/* The shelf: both books and their pages, in a panel under the cover (home and DROPOUT pages)
+   or under the title (Inside the book). */
+.book-col { display: flex; flex-direction: column; gap: 3rem; width: 22rem; }
 .shelf {
   position: relative;
-  z-index: 3;
-  padding: .35rem var(--gutter);
-  border-bottom: 1px solid rgba(207, 230, 255, .1);
-  background: rgba(8, 18, 38, .6);
-  overflow-x: auto;
+  z-index: 1;
+  padding: 1.1rem 1rem 1rem;
+  border: 1px solid rgba(207, 230, 255, .12);
+  border-radius: 6px;
+  background: rgba(8, 18, 38, .72);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
 }
 .shelf ul { margin: 0; padding: 0; list-style: none; }
-.shelf > ul { display: flex; align-items: center; gap: .25rem 1.25rem; }
-.shelf li { display: flex; align-items: center; gap: .25rem 1.25rem; }
-.shelf-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.shelf > ul > li + li { margin-top: .5rem; }
+.shelf-label { margin: 0 .5rem .75rem; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--mist); }
 .shelf a { text-decoration: none; }
-.shelf-book, .shelf-page {
-  display: flex;
-  align-items: center;
-  gap: .6rem;
-  min-height: 2.75rem;
-  padding: .25rem .5rem;
+.shelf-book {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: .9rem;
+  align-items: start;
+  padding: .5rem;
   border-radius: 4px;
-  white-space: nowrap;
 }
-.shelf-book img { width: 1.5rem; height: auto; box-shadow: 0 .2rem .6rem rgba(3, 8, 20, .6); }
-.shelf-title { font-size: 1rem; color: var(--ice); }
-.shelf-sub { display: none; }
-.shelf-page { font-size: .95rem; color: var(--mist); }
+.shelf-book img { grid-row: 1 / 3; width: 3rem; height: auto; box-shadow: 0 .3rem .8rem rgba(3, 8, 20, .6); }
+.shelf-title { padding-top: .1rem; font-size: 1.05rem; line-height: 1.3; color: var(--ice); }
+.shelf-sub { font-size: .8rem; line-height: 1.35; color: var(--mist); }
+.shelf li ul { padding-left: 4.4rem; }
+.shelf-page { display: inline-flex; align-items: center; min-height: 2.25rem; padding: .1rem .5rem; margin-left: -.5rem; border-radius: 4px; font-size: .9rem; color: var(--mist); }
 .shelf a:hover { background: rgba(207, 230, 255, .07); }
 .shelf a:hover .shelf-title, .shelf-page:hover { color: var(--ember); }
-.shelf a[aria-current="page"] { background: rgba(242, 166, 90, .12); box-shadow: inset 0 -2px 0 var(--ember); }
+.shelf a[aria-current="page"] { background: rgba(242, 166, 90, .12); box-shadow: inset 2px 0 0 var(--ember); }
 .shelf a[aria-current="page"] .shelf-title, .shelf-page[aria-current="page"] { color: var(--paper); }
+main > .shelf { max-width: 26rem; margin-bottom: 3.5rem; }
 
-@media (min-width: 75rem) {
-  .page { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); }
-  .shelf {
-    position: sticky;
-    top: 0;
-    align-self: start;
-    height: 100vh;
-    padding: 2.5rem 1rem;
-    border-bottom: 0;
-    border-right: 1px solid rgba(207, 230, 255, .08);
-    background: rgba(8, 18, 38, .55);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
-    overflow-y: auto;
-  }
-  .shelf-label {
-    position: static; width: auto; height: auto; overflow: visible; clip-path: none;
-    margin: 0 .5rem 1.25rem;
-    font-size: .8rem;
-    letter-spacing: .12em;
-    text-transform: uppercase;
-    color: var(--mist);
-  }
-  .shelf > ul, .shelf li { display: block; }
-  .shelf > ul > li + li { margin-top: 1.25rem; }
-  .shelf-book {
-    display: grid;
-    grid-template-columns: 4rem minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    column-gap: .9rem;
-    align-items: start;
-    padding: .6rem .5rem;
-    white-space: normal;
-  }
-  .shelf-book img { grid-row: 1 / 3; width: 4rem; }
-  .shelf-title { padding-top: .2rem; font-size: 1.05rem; line-height: 1.3; }
-  .shelf-sub { display: block; font-size: .8rem; line-height: 1.35; color: var(--mist); }
-  .shelf li ul { margin-top: .25rem; padding-left: 5.4rem; }
-  .shelf-page { min-height: 2.25rem; padding: .2rem .5rem; margin-left: -.5rem; white-space: normal; }
-  .shelf a[aria-current="page"] { box-shadow: inset 2px 0 0 var(--ember); }
+/* Stacked layout: cover first, then the text, then the shelf. */
+@media (max-width: 60rem) {
+  .book-col { display: contents; }
+  .hero > .book-col .shelf { width: 100%; max-width: 26rem; }
 }
 
 /* Buy rows: one per format. */
@@ -372,13 +341,4 @@ main:focus { outline: none; }
   .spinoff { grid-template-columns: 4.5rem minmax(0, 1fr); gap: 1.25rem; padding: 1.25rem; }
   .also { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
   .also-cover { width: 7rem; }
-}
-
-/* Small phones: titles only in the top bar, and let it wrap rather than scroll. */
-@media (max-width: 30rem) {
-  .shelf { padding-inline: 1rem; }
-  .shelf > ul, .shelf li { flex-wrap: wrap; gap: 0 .25rem; }
-  .shelf-book img { display: none; }
-  .shelf-book, .shelf-page { padding-inline: .45rem; }
-  .shelf-title, .shelf-page { font-size: .95rem; }
 }

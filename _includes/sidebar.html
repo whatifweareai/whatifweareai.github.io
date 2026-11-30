@@ -1,6 +1,7 @@
 {%- comment -%}
-  The shelf: every book in _data/books.yml and its pages. A sidebar on wide screens, a top bar on
-  narrow ones (see .shelf in style.css). Plain links, so it works with the keyboard and without JS.
+  The shelf: every book in _data/books.yml and its pages, as a panel. Pages place it themselves:
+  under the cover on the home and DROPOUT pages (inside .book-col), under the title on /inside/.
+  On narrow screens it follows the buy buttons. Plain links, so it works with the keyboard and without JS.
   The cover thumbnails have empty alt text because the title is the link text right beside them.
 {%- endcomment -%}
 <nav class="shelf" aria-label="Books by {{ site.author }}">
