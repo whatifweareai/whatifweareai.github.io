@@ -3,20 +3,7 @@ subtitle: "What If? We Are AI"
 tagline: "A quest for peace through knowing."
 author: "S Asok"
 description: "A memoir and an argument: what if we are not the programmers but the model? The Hum is a Kindle ebook by S Asok, on Amazon India, US and Canada."
-asin: "B0HPS662S6"
-# Shown on the site and in the book data. Change here when the Amazon price changes.
-price_note: "US$1.99 or ₹187"
-buy_links:
-  - label: "Amazon India"
-    url: "https://www.amazon.in/Hum-What-If-We-Are-ebook/dp/B0HPS662S6/"
-    price: "187"
-    currency: "INR"
-  - label: "Amazon US"
-    url: "https://www.amazon.com/dp/B0HPS662S6"
-    price: "1.99"
-    currency: "USD"
-  - label: "Amazon Canada"
-    url: "https://www.amazon.ca/dp/B0HPS662S6"
+# Book data (formats, prices, buy links) lives in _data/books.yml.
 # Where to follow the author. Shown in the footer of every page and in the book data.
 social_links:
   - label: "X (@whatifweareai)"
@@ -39,5 +26,8 @@ umami_id: "25e958a2-6058-447c-b336-c760feccd8a7"
 
 # false lets search engines list the site. true adds a noindex tag and blocks crawling in robots.txt.
 noindex: false
+
+plugins:
+  - jekyll-sitemap
 
 exclude: [docs, graft, Gemfile, Gemfile.lock, README.md, vendor, .bundle]

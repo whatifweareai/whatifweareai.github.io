@@ -1,0 +1,11 @@
+{%- comment -%}
+  Buy buttons for one book, one row per format, from _data/books.yml.
+  Usage: {% include buy.html book=some_book %}
+{%- endcomment -%}
+{%- for f in include.book.formats -%}
+{%- if f.type == "paperback" %}{% assign fname = "paperback" %}{% else %}{% assign fname = "Kindle ebook" %}{% endif %}
+<p class="buy"><span>{% if f.status == "live" %}Get the {{ fname }} ({{ f.price_note }}):{% else %}The {{ fname }} is coming soon.{% endif %}</span>
+{%- if f.status == "live" %}{% for o in f.offers %}
+  <a class="store" href="{{ o.url }}" aria-label="{{ o.label }}: {{ include.book.title }} {{ fname }}">{{ o.label }}</a>{% endfor %}{% endif %}
+</p>
+{%- endfor %}

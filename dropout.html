@@ -1,0 +1,66 @@
+---
+layout: default
+title: "DROPOUT"
+seo_title: "DROPOUT: A murder mystery across four thousand years | S Asok"
+description: "DROPOUT by S Asok, a locked-room murder mystery across four thousand years and a spin-off of The Hum. Kindle ebook and paperback on Amazon."
+permalink: /dropout/
+book: dropout
+---
+{%- comment -%}
+  Copy rule: nothing on this page may go beyond the store description. No clue, suspect or
+  answer from the book itself, so the mystery stays unspoiled.
+{%- endcomment -%}
+{%- assign book = site.data.books | where: "id", "dropout" | first -%}
+{%- assign hum = site.data.books | where: "id", "the-hum" | first -%}
+<section class="hero dropout-hero">
+  <div class="hero-text">
+    <h1 class="dropout-title">{{ book.title }}</h1>
+    <p class="subtitle">{{ book.subtitle }}</p>
+    <p class="tagline"><em>{{ book.tagline }}</em></p>
+    <p class="byline">by {{ site.author }}</p>
+    {% include buy.html book=book %}
+  </div>
+  <div class="book">
+    <span class="perforation" aria-hidden="true"></span>
+    <picture>
+      <source srcset="{{ book.cover_webp | relative_url }}" type="image/webp">
+      <img src="{{ book.cover | relative_url }}" width="562" height="900" fetchpriority="high" alt="Cover of {{ book.title }}: {{ book.subtitle }} by {{ site.author }}. A dot-matrix printout on a dark background, under the line: {{ book.tagline }}">
+    </picture>
+  </div>
+</section>
+
+<section class="story" aria-labelledby="story-heading">
+  <h2 id="story-heading">The case</h2>
+  <p class="lead">Forensic data analyst Ira Sen is called to a physics institute at three in the morning. A physicist has died alone inside an experiment built so that nothing and nobody could watch it.</p>
+  <p>On the table beside her lies a dot-matrix horoscope printed in 1996. It gives the minute of her death.</p>
+  <p>The same signature turns up in deaths reaching back four thousand years: a printer's boy in Dublin, a harbour pilot in Calicut, a night technician in San Francisco. Every victim had come close to showing that the world is a model in training.</p>
+  <p>Ira trusts clocks, door logs and evidence. The pathologist beside her has a rational answer for everything, and he is usually right. But the case keeps leaving something over. And Ira's own printout already exists.</p>
+  <p class="pull">Every clue has two explanations.</p>
+  <p><em>DROPOUT</em> is a locked-room mystery that teaches, scene by scene, how machine learning works, and leaves you to decide which explanation needs fewer coincidences.</p>
+</section>
+
+<section class="spinoff" aria-labelledby="spinoff-heading">
+  <a class="spinoff-cover" href="{{ hum.url | relative_url }}" tabindex="-1" aria-hidden="true">
+    <img src="{{ hum.thumb | relative_url }}" width="128" height="205" loading="lazy" decoding="async" alt="">
+  </a>
+  <div>
+    <h2 id="spinoff-heading">A spin-off of <em>The Hum</em></h2>
+    <p><em>DROPOUT</em> is a spin-off of <em>The Hum: What If? We Are AI</em>. <em>The Hum</em> makes the case that we might be a model in training. <em>DROPOUT</em> tells the same idea as a story, a locked-room murder mystery, for readers who would rather follow a case than an argument.</p>
+    <p>You don't need to have read <em>The Hum</em> first. The story explains the machine learning it uses as it goes.</p>
+    <p class="inside-link"><a href="{{ hum.url | relative_url }}">About <em>The Hum: What If? We Are AI</em></a></p>
+  </div>
+</section>
+
+<section class="details" aria-labelledby="details-heading">
+  <h2 id="details-heading">Editions</h2>
+  <dl>
+  {%- for f in book.formats %}
+    <div>
+      <dt>{% if f.type == "paperback" %}Paperback{% else %}Kindle ebook{% endif %}</dt>
+      <dd>{{ f.price_note }}{% if f.type == "paperback" %}, 6 x 9 in{% endif %}</dd>
+      {%- if f.isbn %}<dd>ISBN {{ f.isbn }}</dd>{% endif %}
+      <dd>ASIN {{ f.asin }}</dd>
+    </div>
+  {%- endfor %}
+  </dl>
+</section>
