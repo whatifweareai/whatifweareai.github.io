@@ -3,6 +3,7 @@ layout: default
 title: "Inside the book"
 description: "The contents of The Hum: What If? We Are AI by S Asok, with six short passages: on obsession, machines that learn, rendered worlds, time, free will and the skeptic."
 permalink: /inside/
+book: the-hum
 ---
 <nav class="back"><a href="{{ '/' | relative_url }}">{{ site.title }}: {{ site.subtitle }}</a></nav>
 <h1 class="page-title">Inside the book</h1>
@@ -123,8 +124,6 @@ permalink: /inside/
 </section>
 <section class="keep-reading">
   <h2>Keep reading</h2>
-  <p class="buy"><span>Get the Kindle ebook ({{ site.price_note }}):</span>
-    {% for link in site.buy_links %}<a class="store" href="{{ link.url }}">{{ link.label }}</a>
-    {% endfor %}
-  </p>
+  {%- assign hum = site.data.books | where: "id", "the-hum" | first %}
+  {% include buy.html book=hum %}
 </section>

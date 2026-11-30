@@ -1,0 +1,26 @@
+{%- comment -%}
+  The shelf: every book in _data/books.yml and its pages. A sidebar on wide screens, a top bar on
+  narrow ones (see .shelf in style.css). Plain links, so it works with the keyboard and without JS.
+  The cover thumbnails have empty alt text because the title is the link text right beside them.
+{%- endcomment -%}
+<nav class="shelf" aria-label="Books by {{ site.author }}">
+  <p class="shelf-label">Books by {{ site.author }}</p>
+  <ul>
+  {%- for book in site.data.books %}
+    <li>
+      <a class="shelf-book" href="{{ book.url | relative_url }}"{% if page.url == book.url %} aria-current="page"{% endif %}>
+        <img src="{{ book.thumb | relative_url }}" width="64" height="102" alt="">
+        <span class="shelf-title">{{ book.title }}</span>
+        <span class="shelf-sub">{{ book.subtitle }}</span>
+      </a>
+      {%- if book.pages %}
+      <ul>
+        {%- for p in book.pages %}
+        <li><a class="shelf-page" href="{{ p.url | relative_url }}"{% if page.url == p.url %} aria-current="page"{% endif %}>{{ p.title }}</a></li>
+        {%- endfor %}
+      </ul>
+      {%- endif %}
+    </li>
+  {%- endfor %}
+  </ul>
+</nav>
