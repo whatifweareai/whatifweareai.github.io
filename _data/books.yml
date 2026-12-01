@@ -21,7 +21,7 @@
     - title: "Inside the book"
       url: "/inside/"
     - title: "The Double-Slit Lab"
-      url: "/double-slit/"
+      url: "/edu/quantum-mechanics/double-slit/"
   formats:
     - type: ebook
       status: live
