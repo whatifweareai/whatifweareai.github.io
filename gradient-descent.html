@@ -1,0 +1,283 @@
+---
+layout: default
+title: "Gradient Descent"
+description: "An interactive loss-landscape explorer: drop a ball on a two-minimum surface, tune the learning rate and momentum, and watch when gradient descent finds the best answer and when it settles for a worse one nearby. Built alongside The Hum: What If? We Are AI, chapter 8, The Operators."
+permalink: /edu/machine-learning/gradient-descent/
+book: the-hum
+---
+<nav class="back"><a href="{{ '/' | relative_url }}">{{ site.title }}: {{ site.subtitle }}</a></nav>
+<h1 class="page-title">Gradient Descent</h1>
+<div class="band" aria-hidden="true"><span class="hum"></span></div>
+
+<section class="lab-intro">
+  <p class="lead">Chapter 8 of <em>The Hum</em>, The Operators, names gradient descent as one of the mechanisms behind a training run: the method by which a model is nudged, step by step, toward settings that make fewer mistakes. This page makes the nudging visible.</p>
+  <p>The surface below has two low points: a shallow one and a deep one. Click anywhere on it to drop a ball, and watch it roll downhill under its own slope. Where it ends up, and whether it ends up in the better place at all, depends on two settings a model's training run has to choose: how large a step to take, and how much of its old motion to keep.</p>
+</section>
+
+<section class="lab" aria-label="Gradient descent simulator">
+  <div class="lab-layout">
+    <div class="lab-stage">
+      <canvas id="gdScene" width="1280" height="880"></canvas>
+      <p class="lab-hint">Click the surface to drop a ball. Click again to drop a new one.</p>
+      <div class="lab-readouts">
+        <div class="lab-readout"><span class="k">Loss</span><span class="v mono" id="gdLoss">—</span></div>
+        <div class="lab-readout"><span class="k">Step</span><span class="v mono" id="gdStep">0</span></div>
+        <div class="lab-readout"><span class="k">Status</span><span class="v" id="gdStatus">Click to start</span></div>
+      </div>
+    </div>
+
+    <aside class="lab-controls">
+      <div class="lab-ctl">
+        <label>Learning rate <span class="val" id="gdVLR">0.12</span></label>
+        <input type="range" id="gdLR" min="2" max="40" value="12" step="1">
+      </div>
+      <div class="lab-ctl">
+        <label>Momentum <span class="val" id="gdVMom">0.60</span></label>
+        <input type="range" id="gdMom" min="0" max="95" value="60" step="1">
+      </div>
+      <div class="lab-btn-row">
+        <button class="lab-btn lab-btn-primary" id="gdRandom">Random drop</button>
+        <button class="lab-btn" id="gdReset">Clear trail</button>
+      </div>
+      <div class="lab-legend">
+        <div class="row"><span class="swatch" style="background:var(--ember)"></span>The ball's path downhill</div>
+        <div class="row"><span class="swatch" style="background:var(--ice)"></span>Darker ground is lower loss</div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="lab-explain" id="gdExplain"></div>
+
+  <details class="lab-glossary">
+    <summary>Glossary — the terms this simulator leans on</summary>
+    <dl class="lab-gloss-grid">
+      <div class="gloss-item"><dt>loss</dt><dd>A single number that scores how wrong the model currently is. Training has one job: make this number smaller.</dd></div>
+      <div class="gloss-item"><dt>gradient</dt><dd>The slope of the loss surface at the model's current settings — which direction is downhill, and how steep. Gradient descent always steps in the downhill direction.</dd></div>
+      <div class="gloss-item"><dt>learning rate</dt><dd>How large a step to take downhill each time. Too small and training crawls; too large and it overshoots and bounces.</dd></div>
+      <div class="gloss-item"><dt>momentum</dt><dd>How much of the previous step's motion carries into the next one, the way a rolling ball keeps some of its speed over a small rise. It is what lets descent carry through a shallow dip instead of stopping there.</dd></div>
+      <div class="gloss-item"><dt>local minimum</dt><dd>A low point that is only low compared to its immediate neighborhood, not the lowest point on the whole surface. Gradient descent can get stuck in one.</dd></div>
+      <div class="gloss-item"><dt>global minimum</dt><dd>The lowest point on the entire surface — the actual best answer, if the training run can reach it.</dd></div>
+    </dl>
+  </details>
+
+  <p class="lab-note">The loss surface here is a toy function chosen to have exactly one shallow minimum and one deep one, so the local-versus-global problem is visible in a single run. A real model's loss surface has far more dimensions and far more minima; the mechanism this page shows (slope, step size, carried motion) is the same one at any scale.</p>
+</section>
+
+<style>
+.lab-intro { max-width: 42rem; margin-bottom: 3rem; }
+.lab-intro .lead { font-size: 1.3rem; line-height: 1.55; color: var(--ice); margin: 0 0 1.2em; }
+.lab-intro p { margin: 0 0 1.2em; }
+
+.lab { max-width: 68rem; }
+.lab-layout { display: grid; grid-template-columns: 1fr 19rem; gap: 1.5rem; align-items: start; }
+@media (max-width: 60rem) { .lab-layout { grid-template-columns: 1fr; } }
+
+.lab-stage, .lab-controls, .lab-explain, .lab-glossary {
+  border: 1px solid rgba(207, 230, 255, .12);
+  border-radius: 6px;
+  background: rgba(13, 27, 54, .6);
+}
+.lab-stage { padding: 1.1rem 1.1rem 1.3rem; }
+.lab-controls { padding: 1.3rem; display: flex; flex-direction: column; gap: 1.2rem; }
+
+canvas#gdScene { display: block; width: 100%; aspect-ratio: 1280 / 880; border-radius: 4px; background: rgba(8, 18, 38, .9); border: 1px solid rgba(207, 230, 255, .1); cursor: crosshair; }
+.lab-hint { margin: .7rem 0 0; font-size: .82rem; color: var(--mist); }
+
+.lab-readouts { display: flex; flex-wrap: wrap; gap: 1.1rem; margin-top: 1rem; font-size: .82rem; }
+.lab-readout { display: flex; flex-direction: column; gap: .15rem; min-width: 7.5em; }
+.lab-readout .k { color: var(--mist); letter-spacing: .04em; text-transform: uppercase; font-size: .68rem; }
+.lab-readout .v { font-size: .98rem; font-weight: 700; color: var(--paper); }
+.mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+
+.lab-ctl { display: flex; flex-direction: column; gap: .5rem; }
+.lab-ctl label { display: flex; justify-content: space-between; font-size: .82rem; color: var(--mist); gap: .5rem; }
+.lab-ctl label .val { color: var(--paper); font-weight: 700; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.lab-ctl input[type="range"] { width: 100%; accent-color: var(--ember); }
+
+.lab-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; }
+.lab-btn { font: inherit; font-weight: 700; font-size: .82rem; padding: .6rem .7rem; border-radius: 4px; border: 1px solid rgba(207, 230, 255, .18); background: var(--deep); color: var(--paper); cursor: pointer; }
+.lab-btn:hover { border-color: var(--ember); }
+.lab-btn-primary { background: var(--ember); color: var(--deep); border-color: var(--ember); }
+.lab-btn:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+
+.lab-legend { display: flex; flex-direction: column; gap: .4rem; font-size: .78rem; color: var(--mist); }
+.lab-legend .row { display: flex; align-items: center; gap: .55rem; }
+.lab-legend .swatch { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+
+.lab-explain { margin-top: 1.5rem; padding: 1.4rem 1.5rem; }
+.lab-explain h2 { margin: 0 0 .6rem; font-size: 1.3rem; }
+.lab-explain p { color: var(--mist); line-height: 1.6; font-size: .95rem; margin: .6rem 0; max-width: 54rem; }
+.lab-explain p strong { color: var(--paper); }
+
+.lab-glossary { margin-top: 1.5rem; padding: 0 1.5rem; }
+.lab-glossary summary { cursor: pointer; padding: 1rem 0; font-weight: 700; color: var(--ice); }
+.lab-gloss-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.2rem; padding-bottom: 1.3rem; }
+.lab-gloss-grid dt { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .85rem; color: var(--ember); margin-bottom: .3rem; }
+.lab-gloss-grid dd { margin: 0; color: var(--mist); font-size: .87rem; line-height: 1.5; }
+
+.lab-note { max-width: 54rem; margin-top: 1.5rem; font-size: .85rem; color: var(--mist); }
+</style>
+
+<script>
+(function(){
+  "use strict";
+  var canvas = document.getElementById('gdScene');
+  var ctx = canvas.getContext('2d');
+  var W = 640, H = 440, DPR = 2;
+  canvas.width = W*DPR; canvas.height = H*DPR;
+  ctx.scale(DPR,DPR);
+
+  var domain = { xmin:-6, xmax:6, ymin:-6, ymax:6 };
+  var GLOBAL_MIN = { x: 3, y: -2 };
+  var LOCAL_MIN = { x: -2, y: 2 };
+
+  function f(x,y){
+    var base = 0.03*(x*x+y*y);
+    var gWell = -3.0*Math.exp(-(((x-GLOBAL_MIN.x)*(x-GLOBAL_MIN.x))+((y-GLOBAL_MIN.y)*(y-GLOBAL_MIN.y)))/3);
+    var lWell = -1.2*Math.exp(-(((x-LOCAL_MIN.x)*(x-LOCAL_MIN.x))+((y-LOCAL_MIN.y)*(y-LOCAL_MIN.y)))/2);
+    return base + gWell + lWell;
+  }
+  function grad(x,y){
+    var h = 1e-3;
+    return [ (f(x+h,y)-f(x-h,y))/(2*h), (f(x,y+h)-f(x,y-h))/(2*h) ];
+  }
+  function toCanvas(x,y){
+    return [ (x-domain.xmin)/(domain.xmax-domain.xmin)*W, (y-domain.ymin)/(domain.ymax-domain.ymin)*H ];
+  }
+  function toDomain(px,py){
+    return [ domain.xmin + px/W*(domain.xmax-domain.xmin), domain.ymin + py/H*(domain.ymax-domain.ymin) ];
+  }
+
+  var heat = document.createElement('canvas');
+  heat.width = W; heat.height = H;
+  (function renderHeat(){
+    var hctx = heat.getContext('2d');
+    var img = hctx.createImageData(W,H);
+    var minV = Infinity, maxV = -Infinity;
+    var vals = new Float32Array(W*H);
+    for (var py=0; py<H; py++){
+      for (var px=0; px<W; px++){
+        var d = toDomain(px,py);
+        var v = f(d[0],d[1]);
+        vals[py*W+px] = v;
+        if (v<minV) minV=v; if (v>maxV) maxV=v;
+      }
+    }
+    for (var i=0;i<vals.length;i++){
+      var t = (vals[i]-minV)/(maxV-minV);
+      var lo = [8,18,38], hi = [120,170,210];
+      var r = lo[0]+(hi[0]-lo[0])*(1-t), g = lo[1]+(hi[1]-lo[1])*(1-t), b = lo[2]+(hi[2]-lo[2])*(1-t);
+      img.data[i*4]=r; img.data[i*4+1]=g; img.data[i*4+2]=b; img.data[i*4+3]=255;
+    }
+    hctx.putImageData(img,0,0);
+  })();
+
+  var ball = null;
+  var trail = [];
+  var settleCount = 0;
+
+  function dropAt(x,y){
+    ball = { x:x, y:y, vx:0, vy:0 };
+    trail = [[x,y]];
+    settleCount = 0;
+    document.getElementById('gdStatus').textContent = 'Descending';
+  }
+
+  canvas.addEventListener('click', function(e){
+    var rect = canvas.getBoundingClientRect();
+    var px = (e.clientX-rect.left)/rect.width*W;
+    var py = (e.clientY-rect.top)/rect.height*H;
+    var d = toDomain(px,py);
+    dropAt(d[0], d[1]);
+  });
+  document.getElementById('gdRandom').addEventListener('click', function(){
+    dropAt(domain.xmin + Math.random()*(domain.xmax-domain.xmin), domain.ymin + Math.random()*(domain.ymax-domain.ymin));
+  });
+  document.getElementById('gdReset').addEventListener('click', function(){
+    ball = null; trail = [];
+    document.getElementById('gdStatus').textContent = 'Click to start';
+    document.getElementById('gdLoss').textContent = '—';
+    document.getElementById('gdStep').textContent = '0';
+  });
+
+  var lr = 0.12, mom = 0.60;
+  function syncParams(){
+    lr = (+document.getElementById('gdLR').value)/100;
+    mom = (+document.getElementById('gdMom').value)/100;
+    document.getElementById('gdVLR').textContent = lr.toFixed(2);
+    document.getElementById('gdVMom').textContent = mom.toFixed(2);
+  }
+  document.getElementById('gdLR').addEventListener('input', syncParams);
+  document.getElementById('gdMom').addEventListener('input', syncParams);
+  syncParams();
+
+  var step = 0;
+
+  function dist(ax,ay,bx,by){ return Math.sqrt((ax-bx)*(ax-bx)+(ay-by)*(ay-by)); }
+
+  function explain(status){
+    var html = '';
+    if (status === 'idle'){
+      html = '<h2>Two minimums, one ball</h2><p>The surface has a shallow low point near the top left and a deep one near the bottom right. A training run that starts closer to the shallow one, with too small a learning rate and too little momentum, can settle there and stop, even though a better answer exists nearby. Click the surface to try it.</p>';
+    } else if (status === 'local'){
+      html = '<h2>Stuck in the shallow one</h2><p>The ball settled in the <strong>local minimum</strong>: a real low point, lower than everywhere immediately around it, but not the lowest point available. This is the central risk gradient descent carries: it only ever knows about the slope right where it stands. It has no way to see that a deeper valley exists somewhere else on the map.</p><p>Try raising <strong>momentum</strong>. Extra carried motion is often enough to carry the ball past a shallow lip it would otherwise stop at.</p>';
+    } else if (status === 'global'){
+      html = '<h2>Found the deep one</h2><p>The ball reached the <strong>global minimum</strong>, the best answer this surface has to offer. Whether it would have gotten there from every starting point, at these settings, is worth testing: drop a few more balls in different spots and watch which ones make it.</p>';
+    }
+    document.getElementById('gdExplain').innerHTML = html;
+  }
+  explain('idle');
+  var lastStatus = 'idle';
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    ctx.drawImage(heat, 0, 0, W, H);
+
+    [GLOBAL_MIN, LOCAL_MIN].forEach(function(m, i){
+      var c = toCanvas(m.x, m.y);
+      ctx.fillStyle = i===0 ? 'rgba(242,166,90,.35)' : 'rgba(207,230,255,.3)';
+      ctx.beginPath(); ctx.arc(c[0], c[1], 7, 0, Math.PI*2); ctx.fill();
+    });
+
+    if (ball){
+      var g = grad(ball.x, ball.y);
+      ball.vx = mom*ball.vx - lr*g[0];
+      ball.vy = mom*ball.vy - lr*g[1];
+      ball.x = Math.max(domain.xmin, Math.min(domain.xmax, ball.x + ball.vx));
+      ball.y = Math.max(domain.ymin, Math.min(domain.ymax, ball.y + ball.vy));
+      trail.push([ball.x, ball.y]);
+      if (trail.length > 600) trail.shift();
+      step++;
+
+      var speed = Math.sqrt(ball.vx*ball.vx + ball.vy*ball.vy);
+      if (speed < 0.001) settleCount++; else settleCount = 0;
+
+      document.getElementById('gdLoss').textContent = f(ball.x, ball.y).toFixed(3);
+      document.getElementById('gdStep').textContent = step;
+
+      if (settleCount > 30){
+        var dG = dist(ball.x, ball.y, GLOBAL_MIN.x, GLOBAL_MIN.y);
+        var dL = dist(ball.x, ball.y, LOCAL_MIN.x, LOCAL_MIN.y);
+        var status = dG < dL ? 'global' : 'local';
+        document.getElementById('gdStatus').textContent = status === 'global' ? 'Settled — global minimum' : 'Settled — local minimum';
+        if (status !== lastStatus){ explain(status); lastStatus = status; }
+      }
+
+      ctx.strokeStyle = 'rgba(242,166,90,.7)'; ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      trail.forEach(function(p, i){
+        var c = toCanvas(p[0], p[1]);
+        if (i===0) ctx.moveTo(c[0], c[1]); else ctx.lineTo(c[0], c[1]);
+      });
+      ctx.stroke();
+
+      var bc = toCanvas(ball.x, ball.y);
+      ctx.fillStyle = '#F2A65A';
+      ctx.beginPath(); ctx.arc(bc[0], bc[1], 5, 0, Math.PI*2); ctx.fill();
+    }
+
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+</script>

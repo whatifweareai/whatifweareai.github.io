@@ -1,0 +1,340 @@
+---
+layout: default
+title: "Dropout, Live"
+description: "A small neural network training in your browser, with and without dropout, so you can watch the gap between training accuracy and validation accuracy open and close. Ties the technique to the title of DROPOUT."
+permalink: /edu/machine-learning/dropout/
+book: the-hum
+---
+<nav class="back"><a href="{{ '/' | relative_url }}">{{ site.title }}: {{ site.subtitle }}</a></nav>
+<h1 class="page-title">Dropout, Live</h1>
+<div class="band" aria-hidden="true"><span class="hum"></span></div>
+
+<section class="lab-intro">
+  <p class="lead">Dropout is a real training technique, and it shares its name with the second book, <a href="{{ '/dropout/' | relative_url }}"><em>DROPOUT</em></a>, on purpose: the technique is older than the title, and the title is not a coincidence. This page trains a small network in your own browser, live, so dropout can be watched doing its job rather than just described.</p>
+  <p>Orange and blue dots below are two classes of training data, with a little real-world noise mixed in on purpose: some points are mislabeled. A network with no dropout will happily memorize that noise. A network with dropout finds it harder to, because it can never count on the same set of hidden nodes being there from one training step to the next.</p>
+</section>
+
+<section class="lab" aria-label="Dropout training simulator">
+  <div class="lab-layout">
+    <div class="lab-stage">
+      <canvas id="dlBoundary" width="880" height="880"></canvas>
+      <div class="lab-readouts">
+        <div class="lab-readout"><span class="k">Epoch</span><span class="v mono" id="dlEpoch">0</span></div>
+        <div class="lab-readout"><span class="k">Training accuracy</span><span class="v mono" id="dlTrainAcc">—</span></div>
+        <div class="lab-readout"><span class="k">Validation accuracy</span><span class="v mono" id="dlValAcc">—</span></div>
+        <div class="lab-readout"><span class="k">Gap</span><span class="v mono" id="dlGap">—</span></div>
+      </div>
+    </div>
+
+    <aside class="lab-controls">
+      <div class="lab-ctl">
+        <label>Dropout rate <span class="val" id="dlVRate">0%</span></label>
+        <input type="range" id="dlRate" min="0" max="60" value="0" step="5">
+      </div>
+      <div class="lab-btn-row">
+        <button class="lab-btn" id="dlStep1">Train 1 epoch</button>
+        <button class="lab-btn lab-btn-primary" id="dlStep50">Train 50 epochs</button>
+        <button class="lab-btn" id="dlReset">New network</button>
+      </div>
+      <canvas id="dlNet" width="520" height="640" class="dl-net-canvas"></canvas>
+      <div class="lab-legend">
+        <div class="row"><span class="swatch" style="background:var(--ember)"></span>Class 1 / active hidden node</div>
+        <div class="row"><span class="swatch" style="background:var(--ice)"></span>Class 0</div>
+        <div class="row"><span class="swatch" style="background:var(--mist)"></span>Dropped out this epoch</div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="lab-explain">
+    <h2>Watching overfitting happen, and watching dropout stop it</h2>
+    <p>Set the dropout rate to 0% and train for a few hundred epochs. Training accuracy climbs toward 100%, but validation accuracy stalls or even falls: the network is memorizing the mislabeled points instead of learning the real boundary between the two moons. That gap between the two accuracy readouts is the signature of <strong>overfitting</strong>.</p>
+    <p>Start over with a dropout rate of 30 to 50%, and watch the same training run again. On every single training step, a different random handful of hidden nodes is temporarily switched off, visible in the small network diagram as grayed-out circles. The network can never lean on any one node memorizing a single noisy point, because that node might not be there next time. The decision boundary it settles on tends to end up simpler, and the gap between training and validation accuracy tends to stay smaller.</p>
+  </div>
+
+  <p class="lab-note">This network trains in your browser with plain gradient descent on a tiny two-layer network; there is no server involved. Results vary run to run because the network starts from random weights and the data has randomly placed noise, which is itself part of the point: train a few fresh networks at 0% and at 40% dropout and compare the pattern, not any single run.</p>
+</section>
+
+<style>
+.lab-intro { max-width: 42rem; margin-bottom: 3rem; }
+.lab-intro .lead { font-size: 1.3rem; line-height: 1.55; color: var(--ice); margin: 0 0 1.2em; }
+.lab-intro p { margin: 0 0 1.2em; }
+
+.lab { max-width: 68rem; }
+.lab-layout { display: grid; grid-template-columns: 1fr 19rem; gap: 1.5rem; align-items: start; }
+@media (max-width: 60rem) { .lab-layout { grid-template-columns: 1fr; } }
+
+.lab-stage, .lab-controls, .lab-explain {
+  border: 1px solid rgba(207, 230, 255, .12);
+  border-radius: 6px;
+  background: rgba(13, 27, 54, .6);
+}
+.lab-stage { padding: 1.1rem 1.1rem 1.3rem; }
+.lab-controls { padding: 1.3rem; display: flex; flex-direction: column; gap: 1.2rem; }
+
+canvas#dlBoundary { display: block; width: 100%; max-width: 32rem; margin: 0 auto; aspect-ratio: 1 / 1; border-radius: 4px; background: rgba(8, 18, 38, .9); border: 1px solid rgba(207, 230, 255, .1); }
+.dl-net-canvas { display: block; width: 100%; aspect-ratio: 520/640; border-radius: 4px; background: rgba(8, 18, 38, .6); border: 1px solid rgba(207, 230, 255, .1); }
+
+.lab-readouts { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.1rem; margin-top: 1rem; font-size: .82rem; }
+.lab-readout { display: flex; flex-direction: column; gap: .15rem; min-width: 7.5em; align-items: center; }
+.lab-readout .k { color: var(--mist); letter-spacing: .04em; text-transform: uppercase; font-size: .68rem; }
+.lab-readout .v { font-size: .98rem; font-weight: 700; color: var(--paper); }
+.mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+
+.lab-ctl { display: flex; flex-direction: column; gap: .5rem; }
+.lab-ctl label { display: flex; justify-content: space-between; font-size: .82rem; color: var(--mist); gap: .5rem; }
+.lab-ctl label .val { color: var(--paper); font-weight: 700; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.lab-ctl input[type="range"] { width: 100%; accent-color: var(--ember); }
+
+.lab-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; }
+.lab-btn { font: inherit; font-weight: 700; font-size: .78rem; padding: .55rem .5rem; border-radius: 4px; border: 1px solid rgba(207, 230, 255, .18); background: var(--deep); color: var(--paper); cursor: pointer; }
+.lab-btn:hover { border-color: var(--ember); }
+.lab-btn-primary { background: var(--ember); color: var(--deep); border-color: var(--ember); }
+.lab-btn:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+
+.lab-legend { display: flex; flex-direction: column; gap: .4rem; font-size: .78rem; color: var(--mist); }
+.lab-legend .row { display: flex; align-items: center; gap: .55rem; }
+.lab-legend .swatch { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+
+.lab-explain { margin-top: 1.5rem; padding: 1.4rem 1.5rem; }
+.lab-explain h2 { margin: 0 0 .6rem; font-size: 1.3rem; }
+.lab-explain p { color: var(--mist); line-height: 1.6; font-size: .95rem; margin: .6rem 0; max-width: 54rem; }
+.lab-explain p strong { color: var(--paper); }
+
+.lab-note { max-width: 54rem; margin-top: 1.5rem; font-size: .85rem; color: var(--mist); }
+</style>
+
+<script>
+(function(){
+  "use strict";
+  var HIDDEN = 6;
+  var LR = 0.8;
+
+  function randn(){
+    var u=0,v=0;
+    while(u===0) u = Math.random();
+    while(v===0) v = Math.random();
+    return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
+  }
+
+  function makeMoons(n, noiseLabelFrac){
+    var pts = [];
+    for (var i=0;i<n/2;i++){
+      var t = Math.random()*Math.PI;
+      pts.push({ x: Math.cos(t)+randn()*0.08, y: Math.sin(t)+randn()*0.08, label: 0 });
+    }
+    for (var j=0;j<n/2;j++){
+      var t2 = Math.random()*Math.PI;
+      pts.push({ x: 1-Math.cos(t2)+randn()*0.08, y: 1-Math.sin(t2)-0.5+randn()*0.08, label: 1 });
+    }
+    var minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+    pts.forEach(function(p){ if(p.x<minX)minX=p.x; if(p.x>maxX)maxX=p.x; if(p.y<minY)minY=p.y; if(p.y>maxY)maxY=p.y; });
+    pts.forEach(function(p){
+      p.x = 0.08 + (p.x-minX)/(maxX-minX)*0.84;
+      p.y = 0.08 + (p.y-minY)/(maxY-minY)*0.84;
+    });
+    var nNoise = Math.round(n*noiseLabelFrac);
+    for (var k=0;k<nNoise;k++){
+      var idx = Math.floor(Math.random()*pts.length);
+      pts[idx].label = 1-pts[idx].label;
+    }
+    return pts;
+  }
+
+  var trainSet, valSet, net;
+
+  function newDataset(){
+    trainSet = makeMoons(70, 0.12);
+    valSet = makeMoons(30, 0);
+  }
+
+  function newNetwork(){
+    net = {
+      W1: Array.from({length:2}, function(){ return Array.from({length:HIDDEN}, function(){ return randn()*0.8; }); }),
+      b1: Array.from({length:HIDDEN}, function(){ return 0; }),
+      W2: Array.from({length:HIDDEN}, function(){ return randn()*0.8; }),
+      b2: 0,
+      epoch: 0
+    };
+  }
+
+  function sigmoid(z){ return 1/(1+Math.exp(-Math.max(-30,Math.min(30,z)))); }
+
+  function forward(x1,x2,mask,keepProb){
+    var hpre = [], h = [];
+    for (var j=0;j<HIDDEN;j++){
+      var s = net.W1[0][j]*x1 + net.W1[1][j]*x2 + net.b1[j];
+      hpre.push(s);
+      var a = Math.tanh(s);
+      if (mask) a = a*mask[j]/keepProb;
+      h.push(a);
+    }
+    var opre = net.b2;
+    for (var k=0;k<HIDDEN;k++) opre += net.W2[k]*h[k];
+    var o = sigmoid(opre);
+    return { hpre:hpre, h:h, o:o };
+  }
+
+  var lastMask = new Array(HIDDEN).fill(1);
+
+  function trainEpoch(dropoutRate){
+    var keepProb = 1-dropoutRate;
+    var dW1 = [new Array(HIDDEN).fill(0), new Array(HIDDEN).fill(0)];
+    var db1 = new Array(HIDDEN).fill(0);
+    var dW2 = new Array(HIDDEN).fill(0);
+    var db2 = 0;
+
+    var mask = new Array(HIDDEN);
+    for (var j=0;j<HIDDEN;j++) mask[j] = (keepProb>=1) ? 1 : (Math.random()<keepProb ? 1 : 0);
+    lastMask = mask;
+
+    trainSet.forEach(function(p){
+      var fwd = forward(p.x, p.y, mask, keepProb);
+      var doScalar = fwd.o - p.label;
+      for (var k=0;k<HIDDEN;k++){
+        dW2[k] += doScalar*fwd.h[k];
+      }
+      db2 += doScalar;
+      for (var j2=0;j2<HIDDEN;j2++){
+        var dh = doScalar*net.W2[j2];
+        dh = dh*mask[j2]/keepProb;
+        var dhpre = dh*(1-Math.tanh(fwd.hpre[j2])*Math.tanh(fwd.hpre[j2]));
+        dW1[0][j2] += dhpre*p.x;
+        dW1[1][j2] += dhpre*p.y;
+        db1[j2] += dhpre;
+      }
+    });
+
+    var n = trainSet.length;
+    for (var jj=0;jj<HIDDEN;jj++){
+      net.W1[0][jj] -= LR*dW1[0][jj]/n;
+      net.W1[1][jj] -= LR*dW1[1][jj]/n;
+      net.b1[jj] -= LR*db1[jj]/n;
+      net.W2[jj] -= LR*dW2[jj]/n;
+    }
+    net.b2 -= LR*db2/n;
+    net.epoch++;
+  }
+
+  function accuracy(dataset){
+    var correct = 0;
+    dataset.forEach(function(p){
+      var fwd = forward(p.x, p.y, null, 1);
+      var pred = fwd.o > 0.5 ? 1 : 0;
+      if (pred === p.label) correct++;
+    });
+    return correct/dataset.length;
+  }
+
+  function dropoutRate(){ return (+document.getElementById('dlRate').value)/100; }
+
+  function syncReadouts(){
+    document.getElementById('dlEpoch').textContent = net.epoch;
+    var ta = accuracy(trainSet), va = accuracy(valSet);
+    document.getElementById('dlTrainAcc').textContent = Math.round(ta*100) + '%';
+    document.getElementById('dlValAcc').textContent = Math.round(va*100) + '%';
+    document.getElementById('dlGap').textContent = Math.round((ta-va)*100) + ' pts';
+  }
+
+  var bctx = document.getElementById('dlBoundary').getContext('2d');
+  var BS = 440;
+  document.getElementById('dlBoundary').width = BS*2;
+  document.getElementById('dlBoundary').height = BS*2;
+  bctx.scale(2,2);
+
+  function drawBoundary(){
+    bctx.clearRect(0,0,BS,BS);
+    var res = 46;
+    for (var iy=0; iy<res; iy++){
+      for (var ix=0; ix<res; ix++){
+        var x = ix/res, y = 1-iy/res;
+        var fwd = forward(x,y,null,1);
+        bctx.fillStyle = fwd.o > 0.5 ? 'rgba(242,166,90,.3)' : 'rgba(207,230,255,.12)';
+        bctx.fillRect(ix/res*BS, iy/res*BS, BS/res+1, BS/res+1);
+      }
+    }
+    function plot(pt){
+      bctx.beginPath();
+      bctx.arc(pt.x*BS, (1-pt.y)*BS, 4, 0, Math.PI*2);
+      bctx.fillStyle = pt.label === 1 ? '#F2A65A' : '#CFE6FF';
+      bctx.fill();
+    }
+    trainSet.forEach(plot);
+    valSet.forEach(function(p){
+      bctx.beginPath();
+      bctx.arc(p.x*BS, (1-p.y)*BS, 4, 0, Math.PI*2);
+      bctx.strokeStyle = p.label === 1 ? '#F2A65A' : '#CFE6FF';
+      bctx.lineWidth = 1.5;
+      bctx.stroke();
+    });
+  }
+
+  var nctx = document.getElementById('dlNet').getContext('2d');
+  var NW = 260, NH = 320;
+  document.getElementById('dlNet').width = NW*2;
+  document.getElementById('dlNet').height = NH*2;
+  nctx.scale(2,2);
+
+  function drawNetDiagram(){
+    nctx.clearRect(0,0,NW,NH);
+    var inX = 40, hidX = 130, outX = 220;
+    var inY = [NH*0.35, NH*0.65];
+    var hidY = [];
+    for (var j=0;j<HIDDEN;j++) hidY.push(30 + j*((NH-60)/(HIDDEN-1)));
+    var outY = NH/2;
+
+    for (var i=0;i<2;i++){
+      for (var jj=0;jj<HIDDEN;jj++){
+        var w = net.W1[i][jj];
+        nctx.strokeStyle = w>0 ? 'rgba(242,166,90,' + Math.min(1,Math.abs(w)*0.6) + ')' : 'rgba(207,230,255,' + Math.min(1,Math.abs(w)*0.6) + ')';
+        nctx.lineWidth = 1;
+        nctx.beginPath(); nctx.moveTo(inX, inY[i]); nctx.lineTo(hidX, hidY[jj]); nctx.stroke();
+      }
+    }
+    for (var k=0;k<HIDDEN;k++){
+      var w2 = net.W2[k];
+      nctx.strokeStyle = w2>0 ? 'rgba(242,166,90,' + Math.min(1,Math.abs(w2)*0.6) + ')' : 'rgba(207,230,255,' + Math.min(1,Math.abs(w2)*0.6) + ')';
+      nctx.beginPath(); nctx.moveTo(hidX, hidY[k]); nctx.lineTo(outX, outY); nctx.stroke();
+    }
+
+    inY.forEach(function(y){
+      nctx.beginPath(); nctx.arc(inX,y,8,0,Math.PI*2);
+      nctx.fillStyle = '#CFE6FF'; nctx.fill();
+    });
+    hidY.forEach(function(y, idx){
+      nctx.beginPath(); nctx.arc(hidX,y,8,0,Math.PI*2);
+      nctx.fillStyle = lastMask[idx] ? '#F2A65A' : 'rgba(169,184,207,.35)';
+      nctx.fill();
+    });
+    nctx.beginPath(); nctx.arc(outX,outY,9,0,Math.PI*2);
+    nctx.fillStyle = '#CFE6FF'; nctx.fill();
+  }
+
+  function fullRedraw(){
+    drawBoundary();
+    drawNetDiagram();
+    syncReadouts();
+  }
+
+  document.getElementById('dlStep1').addEventListener('click', function(){
+    trainEpoch(dropoutRate());
+    fullRedraw();
+  });
+  document.getElementById('dlStep50').addEventListener('click', function(){
+    for (var i=0;i<50;i++) trainEpoch(dropoutRate());
+    fullRedraw();
+  });
+  document.getElementById('dlReset').addEventListener('click', function(){
+    newDataset();
+    newNetwork();
+    lastMask = new Array(HIDDEN).fill(1);
+    fullRedraw();
+  });
+  document.getElementById('dlRate').addEventListener('input', function(){
+    document.getElementById('dlVRate').textContent = this.value + '%';
+  });
+
+  newDataset();
+  newNetwork();
+  fullRedraw();
+})();
+</script>

@@ -1,0 +1,156 @@
+---
+layout: default
+title: "The Body Clock"
+description: "An interactive look at why subjective time speeds up with age: each year as a shrinking share of all the life lived so far. Built alongside The Hum: What If? We Are AI, chapter 10, The Body Clock."
+permalink: /edu/time-perception/body-clock/
+book: the-hum
+---
+<nav class="back"><a href="{{ '/' | relative_url }}">{{ site.title }}: {{ site.subtitle }}</a></nav>
+<h1 class="page-title">The Body Clock</h1>
+<div class="band" aria-hidden="true"><span class="hum"></span></div>
+
+<section class="lab-intro">
+  <p class="lead">Chapter 10 of <em>The Hum</em>, <a href="{{ '/inside/#ch10' | relative_url }}">The Body Clock</a>, asks why time speeds up as you get older, and promises the mechanism is not mysterious once it is seen. What you keep, the chapter argues, is not time itself but memory: a stack of changes, filed in order. Each new year is one more entry filed on top of everything already filed, so the same twelve months are a smaller and smaller share of the whole stack the older that stack gets.</p>
+  <p>Set an age below and watch what that means in practice.</p>
+</section>
+
+<section class="lab" aria-label="Subjective time compression visualizer">
+  <div class="lab-stage lab-stage-wide">
+    <div class="lab-ctl lab-ctl-wide">
+      <label>Age <span class="val" id="bcVAge">40</span></label>
+      <input type="range" id="bcAge" min="2" max="90" value="40" step="1">
+    </div>
+
+    <p class="bc-caption">Each block below is one year of life, sized by how large a share of your <em>life so far</em> it felt like at the time, not by how many calendar days it actually held.</p>
+    <div class="bc-bar" id="bcBar"></div>
+
+    <p class="bc-caption">The same years, placed on a scale where distance is proportional to the <em>fraction</em> of life already lived, not to calendar time.</p>
+    <svg id="bcAxis" viewBox="0 0 900 90" class="bc-axis" role="img" aria-label="Logarithmic age axis"></svg>
+
+    <div class="lab-readouts bc-readouts">
+      <div class="lab-readout"><span class="k">Half your life-so-far feeling</span><span class="v mono" id="bcHalf">—</span></div>
+      <div class="lab-readout"><span class="k">That means</span><span class="v" id="bcHalfExplain">—</span></div>
+    </div>
+  </div>
+
+  <div class="lab-explain">
+    <h2>Why year one felt enormous and year forty does not</h2>
+    <p>At age one, your entire filed stack of memory <em>is</em> that one year. It is 100% of everything you have to compare against. At age forty, one more year is one fortieth of the stack, a far thinner slice of the total. Nothing about the year itself changed length; what changed is the size of the pile it is being measured against.</p>
+    <p>The number above, the age by which half of your life-so-far feeling had already accumulated, usually lands surprisingly early. That is the same compression stated as a single fact: most of what your memory will ever file under "how long I have lived" gets filed in the first stretch of life, not spread evenly across it.</p>
+  </div>
+
+  <p class="lab-note">This page visualizes a <strong>1/n</strong> weighting, the simplest version of the idea: each year's felt share of life-so-far is proportional to one divided by your age in that year. The chapter's own claim is about the mechanism, memory filed in order, compounding, not about this exact formula; treat the shape of the effect as the point, not the precise numbers.</p>
+</section>
+
+<style>
+.lab-intro { max-width: 42rem; margin-bottom: 3rem; }
+.lab-intro .lead { font-size: 1.3rem; line-height: 1.55; color: var(--ice); margin: 0 0 1.2em; }
+.lab-intro p { margin: 0 0 1.2em; }
+
+.lab { max-width: 54rem; }
+.lab-stage-wide { border: 1px solid rgba(207, 230, 255, .12); border-radius: 6px; background: rgba(13, 27, 54, .6); padding: 1.4rem 1.4rem 1.6rem; }
+.lab-ctl-wide { max-width: 24rem; margin: 0 auto 1.5rem; }
+.lab-ctl label { display: flex; justify-content: space-between; font-size: .82rem; color: var(--mist); gap: .5rem; }
+.lab-ctl label .val { color: var(--paper); font-weight: 700; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.lab-ctl input[type="range"] { width: 100%; accent-color: var(--ember); }
+
+.bc-caption { font-size: .85rem; color: var(--mist); margin: 1.2rem 0 .6rem; }
+.bc-bar { display: flex; width: 100%; height: 3rem; border-radius: 4px; overflow: hidden; border: 1px solid rgba(207,230,255,.15); }
+.bc-bar > span { height: 100%; background: var(--ember); border-right: 1px solid rgba(8,18,38,.5); }
+.bc-bar > span:nth-child(even) { background: #d98f4a; }
+
+.bc-axis { width: 100%; height: auto; margin-top: .5rem; }
+.bc-axis text { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; fill: var(--mist); }
+.bc-axis line { stroke: rgba(207,230,255,.3); }
+.bc-axis circle { fill: var(--ice); }
+
+.lab-readouts.bc-readouts { margin-top: 1.6rem; gap: 2rem; justify-content: center; }
+.lab-readout { display: flex; flex-direction: column; gap: .15rem; min-width: 7.5em; align-items: center; }
+.lab-readout .k { color: var(--mist); letter-spacing: .04em; text-transform: uppercase; font-size: .68rem; }
+.lab-readout .v { font-size: .98rem; font-weight: 700; color: var(--paper); }
+.mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+
+.lab-explain { margin-top: 1.5rem; padding: 1.4rem 1.5rem; border: 1px solid rgba(207, 230, 255, .12); border-radius: 6px; background: rgba(13, 27, 54, .6); }
+.lab-explain h2 { margin: 0 0 .6rem; font-size: 1.3rem; }
+.lab-explain p { color: var(--mist); line-height: 1.6; font-size: .95rem; margin: .6rem 0; max-width: 54rem; }
+.lab-explain p strong { color: var(--paper); }
+.lab-explain p em { color: var(--paper); }
+
+.lab-note { max-width: 54rem; margin-top: 1.5rem; font-size: .85rem; color: var(--mist); }
+</style>
+
+<script>
+(function(){
+  "use strict";
+  var ageInput = document.getElementById('bcAge');
+
+  function render(){
+    var age = +ageInput.value;
+    document.getElementById('bcVAge').textContent = age;
+
+    var weights = [];
+    var total = 0;
+    for (var i=1;i<=age;i++){ var w = 1/i; weights.push(w); total += w; }
+
+    var bar = document.getElementById('bcBar');
+    bar.innerHTML = '';
+    weights.forEach(function(w, idx){
+      var span = document.createElement('span');
+      span.style.width = (w/total*100) + '%';
+      span.title = 'Year ' + (idx+1);
+      bar.appendChild(span);
+    });
+
+    var half = total/2;
+    var running = 0, midYear = age;
+    for (var k=0;k<weights.length;k++){
+      running += weights[k];
+      if (running >= half){ midYear = k+1; break; }
+    }
+    document.getElementById('bcHalf').textContent = 'Age ' + midYear;
+    var pct = Math.round(midYear/age*100);
+    document.getElementById('bcHalfExplain').textContent = 'The first ' + pct + '% of your years so far hold half the felt weight';
+
+    drawAxis(age, midYear);
+  }
+
+  function drawAxis(age, midYear){
+    var svg = document.getElementById('bcAxis');
+    var marks = [1,2,5,10,20,40,80].filter(function(m){ return m <= age; });
+    if (marks[marks.length-1] !== age) marks.push(age);
+    var minLog = Math.log(1), maxLog = Math.log(Math.max(age,2));
+    var x0 = 40, x1 = 860;
+    function xFor(y){ return x0 + (Math.log(Math.max(y,1))-minLog)/(maxLog-minLog)*(x1-x0); }
+
+    var svgns = 'http://www.w3.org/2000/svg';
+    svg.innerHTML = '';
+    var line = document.createElementNS(svgns,'line');
+    line.setAttribute('x1',x0); line.setAttribute('x2',x1); line.setAttribute('y1',45); line.setAttribute('y2',45); line.setAttribute('stroke-width','2');
+    svg.appendChild(line);
+
+    marks.forEach(function(m){
+      var x = xFor(m);
+      var tick = document.createElementNS(svgns,'line');
+      tick.setAttribute('x1',x); tick.setAttribute('x2',x); tick.setAttribute('y1',38); tick.setAttribute('y2',52); tick.setAttribute('stroke-width','2');
+      svg.appendChild(tick);
+      var label = document.createElementNS(svgns,'text');
+      label.setAttribute('x',x); label.setAttribute('y',72); label.setAttribute('text-anchor','middle');
+      label.textContent = m;
+      svg.appendChild(label);
+    });
+
+    var mx = xFor(midYear);
+    var dot = document.createElementNS(svgns,'circle');
+    dot.setAttribute('cx',mx); dot.setAttribute('cy',45); dot.setAttribute('r','7');
+    svg.appendChild(dot);
+    var mlabel = document.createElementNS(svgns,'text');
+    mlabel.setAttribute('x',mx); mlabel.setAttribute('y',22); mlabel.setAttribute('text-anchor','middle');
+    mlabel.setAttribute('font-weight','700');
+    mlabel.textContent = 'halfway felt';
+    svg.appendChild(mlabel);
+  }
+
+  ageInput.addEventListener('input', render);
+  render();
+})();
+</script>

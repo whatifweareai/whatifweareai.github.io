@@ -1,0 +1,194 @@
+---
+layout: default
+title: "The Wallpaper Universe"
+description: "A toy world that only renders the tiles inside view, with a debug mode that reveals everything else as un-built data. Built alongside The Hum: What If? We Are AI, chapter 9, The Wallpaper Universe."
+permalink: /edu/simulation-hypothesis/wallpaper-universe/
+book: the-hum
+---
+<nav class="back"><a href="{{ '/' | relative_url }}">{{ site.title }}: {{ site.subtitle }}</a></nav>
+<h1 class="page-title">The Wallpaper Universe</h1>
+<div class="band" aria-hidden="true"><span class="hum"></span></div>
+
+<section class="lab-intro">
+  <p class="lead">Chapter 9 of <em>The Hum</em>, <a href="{{ '/inside/#ch09' | relative_url }}">The Wallpaper Universe</a>, names the mechanism behind every video game's landscape: "it spends that effort only on what you are looking at right now. Everything outside your view is kept as instructions rather than scenery. A recipe, not a cake." The double-slit lab on this site shows the physics half of that chapter's argument. This page is the other half, the literal game-engine trick, made small enough to drag around with your own hand.</p>
+  <p>Drag inside the world below to move your view. Normal mode draws only what is inside the frame. Debug mode reveals the rest of the map as flat, un-built placeholders, so you can see the difference between data that exists and a tile that has actually been rendered.</p>
+</section>
+
+<section class="lab" aria-label="Render-only-what-you-see demo">
+  <div class="lab-layout">
+    <div class="lab-stage">
+      <canvas id="wuScene" width="1760" height="1120"></canvas>
+      <p class="lab-hint">Drag to pan your view across the world.</p>
+      <div class="lab-readouts">
+        <div class="lab-readout"><span class="k">Tiles rendered, this frame</span><span class="v mono" id="wuRendered">0</span></div>
+        <div class="lab-readout"><span class="k">Tiles that exist, total</span><span class="v mono" id="wuTotal">0</span></div>
+      </div>
+    </div>
+
+    <aside class="lab-controls">
+      <div class="lab-btn-row">
+        <button class="lab-btn lab-btn-primary" id="wuDebug">Debug view: off</button>
+        <button class="lab-btn" id="wuRecenter">Recenter</button>
+      </div>
+      <div class="lab-legend">
+        <div class="row"><span class="swatch" style="background:var(--ember)"></span>Rendered: fully built detail</div>
+        <div class="row"><span class="swatch" style="background:var(--mist)"></span>Debug only: data, not yet rendered</div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="lab-explain">
+    <h2>A recipe, not a cake, until you look</h2>
+    <p>Every tile in this toy world has a fixed, deterministic identity from the moment the page loads: its position decides exactly what it will look like once drawn. That is the "instructions" half of the chapter's claim. But with debug view off, a tile outside your frame is not drawn in any form, flat or detailed. It costs nothing, because nothing is spent on it.</p>
+    <p>Turn debug view on and the whole map becomes visible as flat, schematic placeholders. Nothing about the world changed; only how much of it is being shown to you did. That is the distinction the chapter is pointing at: existing as data and being rendered are two different things, and a game engine only ever pays for the second one, for the smallest area it can get away with.</p>
+  </div>
+
+  <p class="lab-note">This demo shows how renderers in general work, which is real and uncontroversial engineering, not a special property of this universe. It does not, by itself, show that the universe is one. The book's own case for that, and its own honest accounting of where the rival explanation wins, is in chapter 9 and the chapters around it.</p>
+</section>
+
+<style>
+.lab-intro { max-width: 42rem; margin-bottom: 3rem; }
+.lab-intro .lead { font-size: 1.3rem; line-height: 1.55; color: var(--ice); margin: 0 0 1.2em; }
+.lab-intro p { margin: 0 0 1.2em; }
+
+.lab { max-width: 68rem; }
+.lab-layout { display: grid; grid-template-columns: 1fr 19rem; gap: 1.5rem; align-items: start; }
+@media (max-width: 60rem) { .lab-layout { grid-template-columns: 1fr; } }
+
+.lab-stage, .lab-controls, .lab-explain {
+  border: 1px solid rgba(207, 230, 255, .12);
+  border-radius: 6px;
+  background: rgba(13, 27, 54, .6);
+}
+.lab-stage { padding: 1.1rem 1.1rem 1.3rem; }
+.lab-controls { padding: 1.3rem; display: flex; flex-direction: column; gap: 1.2rem; }
+
+canvas#wuScene { display: block; width: 100%; aspect-ratio: 1760 / 1120; border-radius: 4px; background: rgba(8, 18, 38, .9); border: 1px solid rgba(207, 230, 255, .1); cursor: grab; touch-action: none; }
+.lab-hint { margin: .7rem 0 0; font-size: .82rem; color: var(--mist); }
+
+.lab-readouts { display: flex; flex-wrap: wrap; gap: 1.1rem; margin-top: 1rem; font-size: .82rem; }
+.lab-readout { display: flex; flex-direction: column; gap: .15rem; min-width: 10em; }
+.lab-readout .k { color: var(--mist); letter-spacing: .04em; text-transform: uppercase; font-size: .68rem; }
+.lab-readout .v { font-size: .98rem; font-weight: 700; color: var(--paper); }
+.mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+
+.lab-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; }
+.lab-btn { font: inherit; font-weight: 700; font-size: .82rem; padding: .6rem .7rem; border-radius: 4px; border: 1px solid rgba(207, 230, 255, .18); background: var(--deep); color: var(--paper); cursor: pointer; }
+.lab-btn:hover { border-color: var(--ember); }
+.lab-btn-primary { background: var(--ember); color: var(--deep); border-color: var(--ember); }
+.lab-btn:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+
+.lab-legend { display: flex; flex-direction: column; gap: .4rem; font-size: .78rem; color: var(--mist); }
+.lab-legend .row { display: flex; align-items: center; gap: .55rem; }
+.lab-legend .swatch { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+
+.lab-explain { margin-top: 1.5rem; padding: 1.4rem 1.5rem; }
+.lab-explain h2 { margin: 0 0 .6rem; font-size: 1.3rem; }
+.lab-explain p { color: var(--mist); line-height: 1.6; font-size: .95rem; margin: .6rem 0; max-width: 54rem; }
+.lab-explain p strong { color: var(--paper); }
+
+.lab-note { max-width: 54rem; margin-top: 1.5rem; font-size: .85rem; color: var(--mist); }
+</style>
+
+<script>
+(function(){
+  "use strict";
+  var canvas = document.getElementById('wuScene');
+  var ctx = canvas.getContext('2d');
+  var W = 880, H = 560, DPR = 2;
+  canvas.width = W*DPR; canvas.height = H*DPR;
+  ctx.scale(DPR,DPR);
+
+  var TILE = 28;
+  var WORLD_COLS = 60, WORLD_ROWS = 40;
+  document.getElementById('wuTotal').textContent = (WORLD_COLS*WORLD_ROWS).toLocaleString();
+
+  var offsetX = -((WORLD_COLS*TILE)/2) + W/2;
+  var offsetY = -((WORLD_ROWS*TILE)/2) + H/2;
+
+  var viewport = { w: 11*TILE, h: 7*TILE };
+  var viewRect = { x: (W-viewport.w)/2, y: (H-viewport.h)/2, w: viewport.w, h: viewport.h };
+
+  var debugMode = false;
+  document.getElementById('wuDebug').addEventListener('click', function(){
+    debugMode = !debugMode;
+    this.textContent = 'Debug view: ' + (debugMode ? 'on' : 'off');
+    this.classList.toggle('lab-btn-primary', !debugMode);
+  });
+  document.getElementById('wuRecenter').addEventListener('click', function(){
+    offsetX = -((WORLD_COLS*TILE)/2) + W/2;
+    offsetY = -((WORLD_ROWS*TILE)/2) + H/2;
+  });
+
+  function hashColor(i,j){
+    var n = Math.sin(i*12.9898 + j*78.233) * 43758.5453;
+    var frac = n - Math.floor(n);
+    var hue = Math.floor(frac*360);
+    return hue;
+  }
+
+  var dragging = false, lastX=0, lastY=0;
+  canvas.addEventListener('pointerdown', function(e){
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
+    canvas.style.cursor = 'grabbing';
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', function(e){
+    if (!dragging) return;
+    var rect = canvas.getBoundingClientRect();
+    var scale = W/rect.width;
+    offsetX += (e.clientX-lastX)*scale;
+    offsetY += (e.clientY-lastY)*scale;
+    lastX = e.clientX; lastY = e.clientY;
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(function(evt){
+    canvas.addEventListener(evt, function(){ dragging = false; canvas.style.cursor = 'grab'; });
+  });
+
+  function rectsOverlap(a,b){
+    return !(a.x+a.w < b.x || b.x+b.w < a.x || a.y+a.h < b.y || b.y+b.h < a.y);
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+
+    var rendered = 0;
+    var startCol = Math.max(0, Math.floor((-offsetX)/TILE) - 1);
+    var endCol = Math.min(WORLD_COLS-1, Math.ceil((W-offsetX)/TILE) + 1);
+    var startRow = Math.max(0, Math.floor((-offsetY)/TILE) - 1);
+    var endRow = Math.min(WORLD_ROWS-1, Math.ceil((H-offsetY)/TILE) + 1);
+
+    for (var j=startRow; j<=endRow; j++){
+      for (var i=startCol; i<=endCol; i++){
+        var sx = i*TILE+offsetX, sy = j*TILE+offsetY;
+        var tileRect = { x:sx, y:sy, w:TILE, h:TILE };
+        var inView = rectsOverlap(tileRect, viewRect);
+
+        if (inView){
+          rendered++;
+          var hue = hashColor(i,j);
+          ctx.fillStyle = 'hsl(' + hue + ', 55%, 42%)';
+          ctx.fillRect(sx, sy, TILE-1, TILE-1);
+          ctx.fillStyle = 'hsl(' + hue + ', 60%, 60%)';
+          ctx.fillRect(sx+6, sy+6, TILE-13, TILE-13);
+        } else if (debugMode){
+          ctx.fillStyle = 'rgba(169,184,207,.14)';
+          ctx.fillRect(sx, sy, TILE-1, TILE-1);
+          ctx.strokeStyle = 'rgba(169,184,207,.22)';
+          ctx.strokeRect(sx+0.5, sy+0.5, TILE-2, TILE-2);
+        }
+      }
+    }
+
+    ctx.strokeStyle = '#F2A65A'; ctx.lineWidth = 2.5;
+    ctx.setLineDash([6,4]);
+    ctx.strokeRect(viewRect.x, viewRect.y, viewRect.w, viewRect.h);
+    ctx.setLineDash([]);
+
+    document.getElementById('wuRendered').textContent = rendered.toLocaleString();
+
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+</script>

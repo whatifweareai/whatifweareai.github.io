@@ -22,6 +22,20 @@
       url: "/inside/"
     - title: "The Double-Slit Lab"
       url: "/edu/quantum-mechanics/double-slit/"
+    - title: "Gradient Descent"
+      url: "/edu/machine-learning/gradient-descent/"
+    - title: "The Node Playground"
+      url: "/edu/machine-learning/node-playground/"
+    - title: "Dropout, Live"
+      url: "/edu/machine-learning/dropout/"
+    - title: "The Wallpaper Universe"
+      url: "/edu/simulation-hypothesis/wallpaper-universe/"
+    - title: "The Simulation Trilemma"
+      url: "/edu/simulation-hypothesis/trilemma/"
+    - title: "The One-Boxer Game"
+      url: "/edu/decision-theory/one-boxer/"
+    - title: "The Body Clock"
+      url: "/edu/time-perception/body-clock/"
   formats:
     - type: ebook
       status: live

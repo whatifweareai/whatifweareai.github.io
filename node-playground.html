@@ -1,0 +1,190 @@
+---
+layout: default
+title: "The Node Playground"
+description: "An interactive single-neuron playground: set two inputs, two weights, and a bias, and watch the decision boundary move. Built alongside The Hum: What If? We Are AI, chapter 4, The Machine That Sees Sideways."
+permalink: /edu/machine-learning/node-playground/
+book: the-hum
+---
+<nav class="back"><a href="{{ '/' | relative_url }}">{{ site.title }}: {{ site.subtitle }}</a></nav>
+<h1 class="page-title">The Node Playground</h1>
+<div class="band" aria-hidden="true"><span class="hum"></span></div>
+
+<section class="lab-intro">
+  <p class="lead">Chapter 4 of <em>The Hum</em>, <a href="{{ '/inside/#ch04' | relative_url }}">The Machine That Sees Sideways</a>, describes a node plainly: "a little gate that decides how strongly to pass the signal on," one that "weighs the evidence, adds its bias, decides what gets through." This page is that gate, with sliders.</p>
+  <p>Two inputs come in. Each gets multiplied by its own weight, the two are added together with a bias, and the result decides whether the gate fires. Move the weights and the bias and watch the line that separates "fires" from "does not fire" swing across the plane.</p>
+</section>
+
+<section class="lab" aria-label="Single-neuron decision boundary simulator">
+  <div class="lab-layout">
+    <div class="lab-stage">
+      <canvas id="npScene" width="880" height="880"></canvas>
+      <div class="lab-readouts">
+        <div class="lab-readout"><span class="k">Weighted sum z</span><span class="v mono" id="npZ">0.00</span></div>
+        <div class="lab-readout"><span class="k">Activation</span><span class="v mono" id="npA">0.50</span></div>
+        <div class="lab-readout"><span class="k">Gate</span><span class="v" id="npGate">—</span></div>
+      </div>
+    </div>
+
+    <aside class="lab-controls">
+      <div class="lab-ctl">
+        <label>Input x1 <span class="val" id="npVX1">0.50</span></label>
+        <input type="range" id="npX1" min="0" max="100" value="50" step="1">
+      </div>
+      <div class="lab-ctl">
+        <label>Input x2 <span class="val" id="npVX2">0.50</span></label>
+        <input type="range" id="npX2" min="0" max="100" value="50" step="1">
+      </div>
+      <div class="lab-ctl">
+        <label>Weight w1 <span class="val" id="npVW1">1.00</span></label>
+        <input type="range" id="npW1" min="-200" max="200" value="100" step="5">
+      </div>
+      <div class="lab-ctl">
+        <label>Weight w2 <span class="val" id="npVW2">1.00</span></label>
+        <input type="range" id="npW2" min="-200" max="200" value="-60" step="5">
+      </div>
+      <div class="lab-ctl">
+        <label>Bias b <span class="val" id="npVB">0.00</span></label>
+        <input type="range" id="npB" min="-200" max="200" value="-20" step="5">
+      </div>
+      <div class="lab-legend">
+        <div class="row"><span class="swatch" style="background:var(--ember)"></span>Region where the gate fires</div>
+        <div class="row"><span class="swatch" style="background:var(--ice)"></span>The current input, (x1, x2)</div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="lab-explain">
+    <h2>Node, weight, bias, activation</h2>
+    <p>The <strong>node</strong> is the whole gate: two inputs in, one decision out. Each <strong>weight</strong> sets how strongly its input counts, positive to push the gate toward firing, negative to push it away, and a weight near zero means that input barely matters at all. The <strong>bias</strong> is a setting on the gate itself, not a judgment about the inputs: it decides how much persuading the gate wants before it lets anything through, which is why Chapter 4 is careful to say bias is "a setting," not the everyday sense of the word.</p>
+    <p>The line on the plane is where the weighted sum lands exactly on zero: everything on one side fires, everything on the other does not. The <strong>activation</strong> readout is a smoothed version of that same decision, close to 1 when the sum is strongly positive, close to 0 when it is strongly negative, and near the midpoint right at the boundary, so the gate's confidence, not just its verdict, is visible.</p>
+  </div>
+
+  <p class="lab-note">One node makes one decision. Chapter 5 and the rest of the book's training chapters are about what happens when many of these are wired together, each one feeding the next.</p>
+</section>
+
+<style>
+.lab-intro { max-width: 42rem; margin-bottom: 3rem; }
+.lab-intro .lead { font-size: 1.3rem; line-height: 1.55; color: var(--ice); margin: 0 0 1.2em; }
+.lab-intro p { margin: 0 0 1.2em; }
+
+.lab { max-width: 68rem; }
+.lab-layout { display: grid; grid-template-columns: 1fr 19rem; gap: 1.5rem; align-items: start; }
+@media (max-width: 60rem) { .lab-layout { grid-template-columns: 1fr; } }
+
+.lab-stage, .lab-controls, .lab-explain {
+  border: 1px solid rgba(207, 230, 255, .12);
+  border-radius: 6px;
+  background: rgba(13, 27, 54, .6);
+}
+.lab-stage { padding: 1.1rem 1.1rem 1.3rem; }
+.lab-controls { padding: 1.3rem; display: flex; flex-direction: column; gap: 1.2rem; }
+
+canvas#npScene { display: block; width: 100%; max-width: 32rem; margin: 0 auto; aspect-ratio: 1 / 1; border-radius: 4px; background: rgba(8, 18, 38, .9); border: 1px solid rgba(207, 230, 255, .1); }
+
+.lab-readouts { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.1rem; margin-top: 1rem; font-size: .82rem; }
+.lab-readout { display: flex; flex-direction: column; gap: .15rem; min-width: 7.5em; align-items: center; }
+.lab-readout .k { color: var(--mist); letter-spacing: .04em; text-transform: uppercase; font-size: .68rem; }
+.lab-readout .v { font-size: .98rem; font-weight: 700; color: var(--paper); }
+.mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+
+.lab-ctl { display: flex; flex-direction: column; gap: .5rem; }
+.lab-ctl label { display: flex; justify-content: space-between; font-size: .82rem; color: var(--mist); gap: .5rem; }
+.lab-ctl label .val { color: var(--paper); font-weight: 700; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.lab-ctl input[type="range"] { width: 100%; accent-color: var(--ember); }
+
+.lab-legend { display: flex; flex-direction: column; gap: .4rem; font-size: .78rem; color: var(--mist); }
+.lab-legend .row { display: flex; align-items: center; gap: .55rem; }
+.lab-legend .swatch { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+
+.lab-explain { margin-top: 1.5rem; padding: 1.4rem 1.5rem; }
+.lab-explain h2 { margin: 0 0 .6rem; font-size: 1.3rem; }
+.lab-explain p { color: var(--mist); line-height: 1.6; font-size: .95rem; margin: .6rem 0; max-width: 54rem; }
+.lab-explain p strong { color: var(--paper); }
+
+.lab-note { max-width: 54rem; margin-top: 1.5rem; font-size: .85rem; color: var(--mist); }
+</style>
+
+<script>
+(function(){
+  "use strict";
+  var canvas = document.getElementById('npScene');
+  var ctx = canvas.getContext('2d');
+  var S = 440, DPR = 2;
+  canvas.width = S*DPR; canvas.height = S*DPR;
+  ctx.scale(DPR,DPR);
+
+  function sigmoid(z){ return 1/(1+Math.exp(-z)); }
+
+  var state = { x1:0.5, x2:0.5, w1:1, w2:-0.6, b:-0.2 };
+
+  function syncFromInputs(){
+    state.x1 = (+document.getElementById('npX1').value)/100;
+    state.x2 = (+document.getElementById('npX2').value)/100;
+    state.w1 = (+document.getElementById('npW1').value)/100;
+    state.w2 = (+document.getElementById('npW2').value)/100;
+    state.b  = (+document.getElementById('npB').value)/100;
+    document.getElementById('npVX1').textContent = state.x1.toFixed(2);
+    document.getElementById('npVX2').textContent = state.x2.toFixed(2);
+    document.getElementById('npVW1').textContent = state.w1.toFixed(2);
+    document.getElementById('npVW2').textContent = state.w2.toFixed(2);
+    document.getElementById('npVB').textContent = state.b.toFixed(2);
+  }
+  ['npX1','npX2','npW1','npW2','npB'].forEach(function(id){
+    document.getElementById(id).addEventListener('input', syncFromInputs);
+  });
+  syncFromInputs();
+
+  function toCanvas(x,y){ return [x*S, S-y*S]; }
+
+  function draw(){
+    ctx.clearRect(0,0,S,S);
+
+    var res = 60;
+    for (var iy=0; iy<res; iy++){
+      for (var ix=0; ix<res; ix++){
+        var x = ix/res, y = iy/res;
+        var z = state.w1*x + state.w2*y + state.b;
+        ctx.fillStyle = z > 0 ? 'rgba(242,166,90,.22)' : 'rgba(207,230,255,.08)';
+        var px = ix/res*S, py = S - (iy+1)/res*S;
+        ctx.fillRect(px, py, S/res+1, S/res+1);
+      }
+    }
+
+    ctx.strokeStyle = 'rgba(207,230,255,.15)'; ctx.lineWidth = 1;
+    for (var g=0; g<=1.001; g+=0.25){
+      var a = toCanvas(g,0), b2 = toCanvas(g,1);
+      ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b2[0],b2[1]); ctx.stroke();
+      var c = toCanvas(0,g), d = toCanvas(1,g);
+      ctx.beginPath(); ctx.moveTo(c[0],c[1]); ctx.lineTo(d[0],d[1]); ctx.stroke();
+    }
+
+    ctx.strokeStyle = '#F2A65A'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    var started = false;
+    if (Math.abs(state.w2) > 1e-6){
+      for (var xi=-0.2; xi<=1.2; xi+=0.02){
+        var yi = -(state.w1*xi + state.b)/state.w2;
+        if (yi >= -0.2 && yi <= 1.2){
+          var c2 = toCanvas(xi, yi);
+          if (!started){ ctx.moveTo(c2[0],c2[1]); started = true; } else { ctx.lineTo(c2[0],c2[1]); }
+        } else { started = false; }
+      }
+    }
+    ctx.stroke();
+
+    var p = toCanvas(state.x1, state.x2);
+    ctx.fillStyle = '#CFE6FF';
+    ctx.beginPath(); ctx.arc(p[0], p[1], 7, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = 'rgba(8,18,38,.9)'; ctx.lineWidth = 2; ctx.stroke();
+
+    var z = state.w1*state.x1 + state.w2*state.x2 + state.b;
+    var a = sigmoid(z*4);
+    document.getElementById('npZ').textContent = z.toFixed(2);
+    document.getElementById('npA').textContent = a.toFixed(2);
+    document.getElementById('npGate').textContent = z > 0 ? 'Fires' : 'Does not fire';
+
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+</script>

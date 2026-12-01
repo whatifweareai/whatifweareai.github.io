@@ -1,0 +1,208 @@
+---
+layout: default
+title: "The One-Boxer Game"
+description: "A playable version of Newcomb's paradox: an opaque box, a predictor of adjustable accuracy, and a running tally of which strategy actually pays. Built alongside The Hum: What If? We Are AI, chapter 11, The One-Boxer."
+permalink: /edu/decision-theory/one-boxer/
+book: the-hum
+---
+<nav class="back"><a href="{{ '/' | relative_url }}">{{ site.title }}: {{ site.subtitle }}</a></nav>
+<h1 class="page-title">The One-Boxer Game</h1>
+<div class="band" aria-hidden="true"><span class="hum"></span></div>
+
+<section class="lab-intro">
+  <p class="lead">Chapter 11 of <em>The Hum</em>, <a href="{{ '/inside/#ch11' | relative_url }}">The One-Boxer</a>, states its position on free will using a decision-theory device called Newcomb's problem. This page is not a claim that the problem is resolved; philosophers still disagree about it. It is a way to feel the pull of both sides before deciding where you land.</p>
+  <p>Box A is open: it always holds $1,000. Box B is closed. A predictor, with the accuracy you set below, already decided before you choose: if it predicted you would take only Box B, that box holds $1,000,000. If it predicted you would take both boxes, Box B is empty. Choose.</p>
+</section>
+
+<section class="lab" aria-label="Newcomb's paradox simulator">
+  <div class="lab-layout">
+    <div class="lab-stage">
+      <div class="nb-boxes">
+        <div class="nb-box nb-box-a">
+          <span class="nb-box-label">Box A</span>
+          <span class="nb-box-amount">$1,000</span>
+          <span class="nb-box-sub">Always here</span>
+        </div>
+        <div class="nb-box nb-box-b" id="nbBoxB">
+          <span class="nb-box-label">Box B</span>
+          <span class="nb-box-amount" id="nbBoxBAmount">?</span>
+          <span class="nb-box-sub" id="nbBoxBSub">Already decided</span>
+        </div>
+      </div>
+      <div class="lab-btn-row nb-choice-row">
+        <button class="lab-btn lab-btn-primary" id="nbOneBox">Take only Box B</button>
+        <button class="lab-btn" id="nbTwoBox">Take both boxes</button>
+      </div>
+      <div class="lab-readouts">
+        <div class="lab-readout"><span class="k">Last round</span><span class="v" id="nbLastResult">—</span></div>
+        <div class="lab-readout"><span class="k">Your total</span><span class="v mono" id="nbMyTotal">$0</span></div>
+        <div class="lab-readout"><span class="k">Rounds played</span><span class="v mono" id="nbRounds">0</span></div>
+      </div>
+    </div>
+
+    <aside class="lab-controls">
+      <div class="lab-ctl">
+        <label>Predictor accuracy <span class="val" id="nbVAcc">90%</span></label>
+        <input type="range" id="nbAcc" min="50" max="99" value="90" step="1">
+      </div>
+      <div class="lab-ctl">
+        <label>Expected value, one-boxing <span class="val mono" id="nbEV1">$900,000</span></label>
+        <label>Expected value, two-boxing <span class="val mono" id="nbEV2">$101,000</span></label>
+      </div>
+      <div class="lab-btn-row">
+        <button class="lab-btn" id="nbRun100">Run 100 rounds, both strategies</button>
+        <button class="lab-btn" id="nbReset">Reset</button>
+      </div>
+      <div class="lab-legend">
+        <div class="row"><span class="swatch" style="background:var(--ember)"></span>Always one-boxes</div>
+        <div class="row"><span class="swatch" style="background:var(--ice)"></span>Always two-boxes</div>
+      </div>
+      <div class="nb-bots" id="nbBots"></div>
+    </aside>
+  </div>
+
+  <div class="lab-explain">
+    <h2>Why the obvious move loses</h2>
+    <p>At the moment of choosing, Box B's contents are already fixed. Nothing you do now changes what's in it, which is the whole case for taking both boxes: whatever is in Box B, you get it either way, and Box A is free money on top. That reasoning, called <strong>dominance reasoning</strong>, is valid as far as it goes.</p>
+    <p>But the predictor's accuracy means your choice and its prediction are not independent events, whatever the causal story. Averaged over many rounds, one-boxers consistently walk away richer, and by a wide margin once the predictor is good. The <strong>expected value</strong> readouts above make that margin a number rather than an assertion: run a hundred rounds of each strategy and watch the totals confirm it.</p>
+    <p>This is the same distinction Chapter 11 draws between the scale of breakfast and the scale of a biography. At the small, moment-to-moment scale, two-boxing looks unanswerable. At the scale of the whole pattern, which the predictor is reading, one-boxing is what wins.</p>
+  </div>
+
+  <p class="lab-note">Philosophers split between <strong>causal decision theory</strong> (which tends to recommend two-boxing, since your choice cannot retroactively change the box) and <strong>evidential decision theory</strong> (which tends to recommend one-boxing, since your choice is correlated with what the predictor already knew). Neither view is a strawman; this page does not adjudicate between them, it only shows what each one is reasoning about.</p>
+</section>
+
+<style>
+.lab-intro { max-width: 42rem; margin-bottom: 3rem; }
+.lab-intro .lead { font-size: 1.3rem; line-height: 1.55; color: var(--ice); margin: 0 0 1.2em; }
+.lab-intro p { margin: 0 0 1.2em; }
+
+.lab { max-width: 68rem; }
+.lab-layout { display: grid; grid-template-columns: 1fr 19rem; gap: 1.5rem; align-items: start; }
+@media (max-width: 60rem) { .lab-layout { grid-template-columns: 1fr; } }
+
+.lab-stage, .lab-controls, .lab-explain {
+  border: 1px solid rgba(207, 230, 255, .12);
+  border-radius: 6px;
+  background: rgba(13, 27, 54, .6);
+}
+.lab-stage { padding: 1.6rem 1.1rem 1.3rem; }
+.lab-controls { padding: 1.3rem; display: flex; flex-direction: column; gap: 1.2rem; }
+
+.nb-boxes { display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap; }
+.nb-box { display: flex; flex-direction: column; align-items: center; gap: .4rem; width: 11rem; padding: 1.5rem 1rem; border-radius: 8px; border: 2px solid rgba(207,230,255,.18); background: rgba(8,18,38,.7); }
+.nb-box-label { font-family: "Archivo Title", Arial, sans-serif; font-size: .9rem; letter-spacing: .08em; text-transform: uppercase; color: var(--mist); }
+.nb-box-amount { font-family: "Archivo Title", Arial, sans-serif; font-size: 1.8rem; color: var(--paper); }
+.nb-box-sub { font-size: .75rem; color: var(--mist); }
+.nb-box-a { border-color: rgba(207,230,255,.3); }
+.nb-box-b.revealed-full { border-color: var(--ember); }
+.nb-box-b.revealed-empty { border-color: rgba(207,230,255,.18); }
+
+.nb-choice-row { margin-top: 1.5rem; grid-template-columns: 1fr 1fr; max-width: 28rem; margin-inline: auto; }
+
+.lab-readouts { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.1rem; margin-top: 1.5rem; font-size: .82rem; }
+.lab-readout { display: flex; flex-direction: column; gap: .15rem; min-width: 7.5em; align-items: center; }
+.lab-readout .k { color: var(--mist); letter-spacing: .04em; text-transform: uppercase; font-size: .68rem; }
+.lab-readout .v { font-size: .98rem; font-weight: 700; color: var(--paper); }
+.mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+
+.lab-ctl { display: flex; flex-direction: column; gap: .5rem; }
+.lab-ctl label { display: flex; justify-content: space-between; font-size: .82rem; color: var(--mist); gap: .5rem; }
+.lab-ctl label .val { color: var(--paper); font-weight: 700; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.lab-ctl input[type="range"] { width: 100%; accent-color: var(--ember); }
+
+.lab-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; }
+.lab-btn { font: inherit; font-weight: 700; font-size: .82rem; padding: .6rem .7rem; border-radius: 4px; border: 1px solid rgba(207, 230, 255, .18); background: var(--deep); color: var(--paper); cursor: pointer; }
+.lab-btn:hover { border-color: var(--ember); }
+.lab-btn-primary { background: var(--ember); color: var(--deep); border-color: var(--ember); }
+.lab-btn:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+
+.lab-legend { display: flex; flex-direction: column; gap: .4rem; font-size: .78rem; color: var(--mist); }
+.lab-legend .row { display: flex; align-items: center; gap: .55rem; }
+.lab-legend .swatch { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+
+.nb-bots { display: flex; flex-direction: column; gap: .5rem; font-size: .82rem; color: var(--mist); border-top: 1px dashed rgba(207,230,255,.14); padding-top: .9rem; }
+.nb-bots .bot-row { display: flex; justify-content: space-between; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+
+.lab-explain { margin-top: 1.5rem; padding: 1.4rem 1.5rem; }
+.lab-explain h2 { margin: 0 0 .6rem; font-size: 1.3rem; }
+.lab-explain p { color: var(--mist); line-height: 1.6; font-size: .95rem; margin: .6rem 0; max-width: 54rem; }
+.lab-explain p strong { color: var(--paper); }
+
+.lab-note { max-width: 54rem; margin-top: 1.5rem; font-size: .85rem; color: var(--mist); }
+</style>
+
+<script>
+(function(){
+  "use strict";
+  var A = 1000, B_FULL = 1000000;
+  var myTotal = 0, rounds = 0;
+  var bot1Total = 0, bot1Rounds = 0;
+  var bot2Total = 0, bot2Rounds = 0;
+
+  function acc(){ return (+document.getElementById('nbAcc').value)/100; }
+
+  function syncEV(){
+    var p = acc();
+    document.getElementById('nbVAcc').textContent = Math.round(p*100) + '%';
+    document.getElementById('nbEV1').textContent = '$' + Math.round(p*B_FULL).toLocaleString();
+    document.getElementById('nbEV2').textContent = '$' + Math.round((1-p)*(A+B_FULL) + p*A).toLocaleString();
+  }
+  document.getElementById('nbAcc').addEventListener('input', syncEV);
+  syncEV();
+
+  function predictorCorrect(){ return Math.random() < acc(); }
+
+  function playRound(oneBox){
+    rounds++;
+    var correct = predictorCorrect();
+    var predictedOneBox = correct ? oneBox : !oneBox;
+    var boxBHasMoney = predictedOneBox;
+    var payout = oneBox ? (boxBHasMoney ? B_FULL : 0) : (A + (boxBHasMoney ? B_FULL : 0));
+    myTotal += payout;
+
+    var boxB = document.getElementById('nbBoxB');
+    boxB.classList.remove('revealed-full','revealed-empty');
+    boxB.classList.add(boxBHasMoney ? 'revealed-full' : 'revealed-empty');
+    document.getElementById('nbBoxBAmount').textContent = boxBHasMoney ? '$1,000,000' : '$0';
+    document.getElementById('nbBoxBSub').textContent = boxBHasMoney ? 'Predicted: one-box' : 'Predicted: two-box';
+
+    document.getElementById('nbLastResult').textContent = '$' + payout.toLocaleString();
+    document.getElementById('nbMyTotal').textContent = '$' + myTotal.toLocaleString();
+    document.getElementById('nbRounds').textContent = rounds;
+  }
+
+  document.getElementById('nbOneBox').addEventListener('click', function(){ playRound(true); });
+  document.getElementById('nbTwoBox').addEventListener('click', function(){ playRound(false); });
+
+  document.getElementById('nbRun100').addEventListener('click', function(){
+    var p = acc();
+    for (var i=0;i<100;i++){
+      var c1 = Math.random() < p, c2 = Math.random() < p;
+      bot1Total += c1 ? B_FULL : 0;
+      bot2Total += A + (c2 ? 0 : B_FULL);
+      bot1Rounds++; bot2Rounds++;
+    }
+    renderBots();
+  });
+
+  function renderBots(){
+    if (bot1Rounds === 0){ document.getElementById('nbBots').innerHTML = ''; return; }
+    document.getElementById('nbBots').innerHTML =
+      '<div class="bot-row"><span>Always one-box (' + bot1Rounds + ' rounds)</span><span>$' + bot1Total.toLocaleString() + '</span></div>' +
+      '<div class="bot-row"><span>Always two-box (' + bot2Rounds + ' rounds)</span><span>$' + bot2Total.toLocaleString() + '</span></div>' +
+      '<div class="bot-row"><span>Per-round average</span><span>$' + Math.round(bot1Total/bot1Rounds).toLocaleString() + ' vs $' + Math.round(bot2Total/bot2Rounds).toLocaleString() + '</span></div>';
+  }
+
+  document.getElementById('nbReset').addEventListener('click', function(){
+    myTotal = 0; rounds = 0; bot1Total = 0; bot1Rounds = 0; bot2Total = 0; bot2Rounds = 0;
+    document.getElementById('nbMyTotal').textContent = '$0';
+    document.getElementById('nbRounds').textContent = '0';
+    document.getElementById('nbLastResult').textContent = '—';
+    var boxB = document.getElementById('nbBoxB');
+    boxB.classList.remove('revealed-full','revealed-empty');
+    document.getElementById('nbBoxBAmount').textContent = '?';
+    document.getElementById('nbBoxBSub').textContent = 'Already decided';
+    renderBots();
+  });
+})();
+</script>

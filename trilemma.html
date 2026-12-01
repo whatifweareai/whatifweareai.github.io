@@ -1,0 +1,128 @@
+---
+layout: default
+title: "The Simulation Trilemma"
+description: "An interactive version of Bostrom's trilemma: set your own estimates for the three unknowns and watch what they imply, including how much the answer hinges on a number nobody can actually pin down. Built alongside The Hum: What If? We Are AI, chapter 12, Older Than Bostrom."
+permalink: /edu/simulation-hypothesis/trilemma/
+book: the-hum
+---
+<nav class="back"><a href="{{ '/' | relative_url }}">{{ site.title }}: {{ site.subtitle }}</a></nav>
+<h1 class="page-title">The Simulation Trilemma</h1>
+<div class="band" aria-hidden="true"><span class="hum"></span></div>
+
+<section class="lab-intro">
+  <p class="lead">Chapter 12 of <em>The Hum</em>, <a href="{{ '/inside/#ch12' | relative_url }}">Older Than Bostrom</a>, is where the skeptic gets a permanent seat at the table. Nick Bostrom's simulation argument says at least one of three things is true: civilizations essentially never reach the technology to run detailed ancestor-simulations, the ones that do essentially never choose to, or almost every mind having an experience like yours is simulated rather than original. This page lets you set your own numbers for the first two and see what they leave open for the third.</p>
+  <p>This is arithmetic applied to estimates, not a measurement of anything. The honest difficulty is in the third slider.</p>
+</section>
+
+<section class="lab" aria-label="Simulation trilemma calculator">
+  <div class="lab-layout">
+    <div class="lab-stage">
+      <div class="tr-result">
+        <span class="tr-result-label">Implied share of minds like yours that are simulated</span>
+        <span class="tr-result-value" id="trResult">—</span>
+        <div class="tr-bar"><div class="tr-bar-fill" id="trBarFill"></div></div>
+      </div>
+      <div class="tr-math mono" id="trMath"></div>
+    </div>
+
+    <aside class="lab-controls">
+      <div class="lab-ctl">
+        <label>Civilizations that survive to simulate-capable technology <span class="val" id="trVP1">20%</span></label>
+        <input type="range" id="trP1" min="0" max="100" value="20" step="1">
+      </div>
+      <div class="lab-ctl">
+        <label>Of those, fraction that choose to run ancestor-simulations <span class="val" id="trVP2">20%</span></label>
+        <input type="range" id="trP2" min="0" max="100" value="20" step="1">
+      </div>
+      <div class="lab-ctl">
+        <label>Simulated minds per real mind, if they do <span class="val mono" id="trVN">1,000</span></label>
+        <input type="range" id="trN" min="0" max="15" value="3" step="1">
+      </div>
+      <div class="lab-legend">
+        <div class="row"><span class="swatch" style="background:var(--ember)"></span>This widget's output</div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="lab-explain">
+    <h2>The engine, and its honest cost</h2>
+    <p>Chapter 12 calls this "the toolshed finally contains the tool": civilizations that build simulated worlds at increasing fidelity are not a hypothetical, they are the author's own trade. If even a modest fraction of capable civilizations choose to run many such simulations, the simulated minds vastly outnumber the original ones, and a randomly chosen mind having your kind of experience is overwhelmingly more likely to be one of the many than one of the few.</p>
+    <p><strong>The honest rival objection, stated at full strength:</strong> that we build simulated worlds says nothing by itself about whether we are living inside one. The base rate, how many simulations actually get run per civilization that tries, is not observed, not estimated from any data, and not knowable from inside the simulation if there is one. The third slider above is that number, and it is doing essentially all of the work: move it from 10 to 1,000 and the conclusion flips from "almost certainly not" to "almost certainly so," with nothing else in the world having changed.</p>
+    <p>That sensitivity is not a flaw in the argument's logic. The logic is sound arithmetic once the inputs are fixed. It is a flaw in anyone's confidence about the third number, and the book does not pretend otherwise.</p>
+  </div>
+
+  <p class="lab-note">This is an induction from the author's own trade (training and running simulated systems for purposes), stated as the strongest card the book has, not as settled proof. See the book's own working ledger of what it can and cannot claim, <code>notes/explanandum-ledger.md</code>, row D1.</p>
+</section>
+
+<style>
+.lab-intro { max-width: 42rem; margin-bottom: 3rem; }
+.lab-intro .lead { font-size: 1.3rem; line-height: 1.55; color: var(--ice); margin: 0 0 1.2em; }
+.lab-intro p { margin: 0 0 1.2em; }
+
+.lab { max-width: 68rem; }
+.lab-layout { display: grid; grid-template-columns: 1fr 19rem; gap: 1.5rem; align-items: start; }
+@media (max-width: 60rem) { .lab-layout { grid-template-columns: 1fr; } }
+
+.lab-stage, .lab-controls, .lab-explain {
+  border: 1px solid rgba(207, 230, 255, .12);
+  border-radius: 6px;
+  background: rgba(13, 27, 54, .6);
+}
+.lab-stage { padding: 1.6rem 1.4rem; }
+.lab-controls { padding: 1.3rem; display: flex; flex-direction: column; gap: 1.2rem; }
+
+.tr-result { display: flex; flex-direction: column; align-items: center; gap: .6rem; text-align: center; }
+.tr-result-label { font-size: .85rem; color: var(--mist); max-width: 24rem; }
+.tr-result-value { font-family: "Archivo Title", Arial, sans-serif; font-size: 3.2rem; color: var(--ember); line-height: 1; }
+.tr-bar { width: 100%; max-width: 30rem; height: 1.4rem; border-radius: 999px; background: rgba(207,230,255,.1); overflow: hidden; margin-top: .4rem; }
+.tr-bar-fill { height: 100%; background: var(--ember); width: 0%; transition: width .15s; }
+.tr-math { margin-top: 1.4rem; font-size: .82rem; color: var(--mist); text-align: center; line-height: 1.6; }
+
+.lab-ctl { display: flex; flex-direction: column; gap: .5rem; }
+.lab-ctl label { display: flex; justify-content: space-between; font-size: .82rem; color: var(--mist); gap: .5rem; }
+.lab-ctl label .val { color: var(--paper); font-weight: 700; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.lab-ctl input[type="range"] { width: 100%; accent-color: var(--ember); }
+
+.lab-legend { display: flex; flex-direction: column; gap: .4rem; font-size: .78rem; color: var(--mist); }
+.lab-legend .row { display: flex; align-items: center; gap: .55rem; }
+.lab-legend .swatch { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+
+.lab-explain { margin-top: 1.5rem; padding: 1.4rem 1.5rem; }
+.lab-explain h2 { margin: 0 0 .6rem; font-size: 1.3rem; }
+.lab-explain p { color: var(--mist); line-height: 1.6; font-size: .95rem; margin: .6rem 0; max-width: 54rem; }
+.lab-explain p strong { color: var(--paper); }
+
+.lab-note { max-width: 54rem; margin-top: 1.5rem; font-size: .85rem; color: var(--mist); }
+.lab-note code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .85em; }
+</style>
+
+<script>
+(function(){
+  "use strict";
+  function sync(){
+    var p1 = (+document.getElementById('trP1').value)/100;
+    var p2 = (+document.getElementById('trP2').value)/100;
+    var nExp = +document.getElementById('trN').value;
+    var n = Math.pow(10, nExp);
+
+    document.getElementById('trVP1').textContent = Math.round(p1*100) + '%';
+    document.getElementById('trVP2').textContent = Math.round(p2*100) + '%';
+    document.getElementById('trVN').textContent = n.toLocaleString();
+
+    var pp = p1*p2;
+    var ratio = pp*n;
+    var frac = ratio/(ratio+1);
+
+    document.getElementById('trResult').textContent = (frac*100).toFixed(frac>0.999||frac<0.001 ? 4 : 1) + '%';
+    document.getElementById('trBarFill').style.width = (frac*100) + '%';
+    document.getElementById('trMath').innerHTML =
+      p1.toFixed(2) + ' &times; ' + p2.toFixed(2) + ' = ' + pp.toFixed(3) + ' chance any civilization runs them at all<br>' +
+      pp.toFixed(3) + ' &times; ' + n.toLocaleString() + ' simulated minds = ' + ratio.toLocaleString(undefined,{maximumFractionDigits:1}) + ' simulated per real mind<br>' +
+      ratio.toLocaleString(undefined,{maximumFractionDigits:1}) + ' / (' + ratio.toLocaleString(undefined,{maximumFractionDigits:1}) + ' + 1) = ' + (frac*100).toFixed(2) + '%';
+  }
+  ['trP1','trP2','trN'].forEach(function(id){
+    document.getElementById(id).addEventListener('input', sync);
+  });
+  sync();
+})();
+</script>
