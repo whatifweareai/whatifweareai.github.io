@@ -1,0 +1,487 @@
+---
+layout: default
+title: "The Double-Slit Lab"
+description: "An interactive double-slit experiment: fire particles through one slit, two slits, or two slits with a detector watching which one, and see exactly which setup kills the interference pattern. Built alongside The Hum: What If? We Are AI, chapter 9, The Wallpaper Universe."
+permalink: /double-slit/
+book: the-hum
+---
+<nav class="back"><a href="{{ '/' | relative_url }}">{{ site.title }}: {{ site.subtitle }}</a></nav>
+<h1 class="page-title">The Double-Slit Lab</h1>
+<div class="band" aria-hidden="true"><span class="hum"></span></div>
+
+<section class="lab-intro">
+  <p class="lead">Chapter 9 of <em>The Hum</em>, <a href="{{ '/inside/#ch09' | relative_url }}">The Wallpaper Universe</a>, makes an analogy: a video game only builds the part of the world you're looking at, and lets the rest fall back to instructions the moment you look away. The double-slit experiment below is not an analogy. It's the real thing, run on light and matter instead of pixels, and physicists have been running versions of it for over two hundred years.</p>
+  <p>Fire particles one at a time through one slit, two slits, or two slits with a detector that records which one each particle used. Watch what the detector does to the pattern, and then watch it come back when you erase what the detector knew. Nothing here proves the book's larger claim; a diffraction pattern and a rendering engine are different animals, and the book says so itself. But the question underneath both is the same one: does the world commit to a definite answer only once something, anything, keeps a record of which path was taken?</p>
+  <p class="inside-link">The second book, <a href="{{ '/dropout/' | relative_url }}"><em>DROPOUT</em></a>, builds an entire murder around that question: a physicist dies alone inside an experiment built so that nothing and nobody could watch it.</p>
+</section>
+
+<section class="lab" id="lab" aria-label="Double-slit experiment simulator">
+  <div class="lab-layout">
+    <div class="lab-stage">
+      <div class="lab-tabs" role="tablist" aria-label="Experiment variant">
+        <button class="lab-tab" role="tab" data-variant="single">Single slit</button>
+        <button class="lab-tab" role="tab" data-variant="double">Double slit</button>
+        <button class="lab-tab" role="tab" data-variant="whichpath">Double slit + detector</button>
+        <button class="lab-tab" role="tab" data-variant="eraser">Quantum eraser</button>
+      </div>
+      <canvas id="labScene" width="1800" height="880"></canvas>
+      <div class="lab-readouts">
+        <div class="lab-readout"><span class="k">Particles fired</span><span class="v mono" id="labCount">0</span></div>
+        <div class="lab-readout"><span class="k">Path known?</span><span class="v" id="labPath">No</span></div>
+        <div class="lab-readout" id="labVisWrap" hidden><span class="k">Fringe visibility V</span><span class="v mono" id="labVis">1.00</span></div>
+        <div class="lab-readout"><span class="k">Intensity used</span><span class="v mono" id="labFormula" style="font-size:.78rem">I(x) = sinc²</span></div>
+      </div>
+    </div>
+
+    <aside class="lab-controls">
+      <div class="lab-ctl">
+        <label>Slit separation d <span class="val" id="labVD">64</span></label>
+        <input type="range" id="labDSep" min="24" max="150" value="64" step="2">
+      </div>
+      <div class="lab-ctl">
+        <label>Slit width a <span class="val" id="labVA">6</span></label>
+        <input type="range" id="labAWid" min="2" max="24" value="6" step="1">
+      </div>
+      <div class="lab-ctl">
+        <label>Wavelength λ <span class="val" id="labVL">550 nm</span></label>
+        <input type="range" id="labLam" min="400" max="700" value="550" step="5">
+      </div>
+      <div class="lab-ctl" id="labVisGroup" hidden>
+        <label>Eraser efficiency <span class="val" id="labVV">100%</span></label>
+        <input type="range" id="labVisSlider" min="0" max="100" value="100" step="1">
+      </div>
+      <div class="lab-btn-row">
+        <button class="lab-btn" id="labFire1">Fire ×1</button>
+        <button class="lab-btn" id="labFire50">Fire ×50</button>
+        <button class="lab-btn lab-btn-primary" id="labPlay">▶ Auto-fire</button>
+        <button class="lab-btn" id="labReset">Reset pattern</button>
+      </div>
+      <div class="lab-legend">
+        <div class="row"><span class="swatch" style="background:var(--ember)"></span>Particle hits, accumulating on the screen</div>
+        <div class="row"><span class="swatch" style="background:var(--ice)"></span>Theoretical probability curve, I(x)</div>
+        <div class="row"><span class="swatch" style="background:var(--ember)"></span>Detector lamp — fires when a path is recorded</div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="lab-explain" id="labExplain"></div>
+
+  <details class="lab-glossary">
+    <summary>Glossary — the terms this simulator leans on</summary>
+    <dl class="lab-gloss-grid">
+      <div class="gloss-item"><dt>wave function</dt><dd>The mathematical object that assigns a complex amplitude to every place a particle could land. Its squared size gives the probability of landing there.</dd></div>
+      <div class="gloss-item"><dt>probability amplitude</dt><dd>A complex number, not a probability itself. Two amplitudes can add or cancel before they're squared, and that cancellation is where interference comes from.</dd></div>
+      <div class="gloss-item"><dt>superposition</dt><dd>Before it's measured, a particle's amplitude is spread across both slits at once, rather than committed to one.</dd></div>
+      <div class="gloss-item"><dt>interference</dt><dd>The bright-and-dark banding that appears when two amplitudes overlap and add or cancel depending on position.</dd></div>
+      <div class="gloss-item"><dt>which-path information</dt><dd>Any physical record, however faint, of which slit a particle actually went through. Having that record exist is what destroys the fringes, whether or not anyone ever reads it.</dd></div>
+      <div class="gloss-item"><dt>decoherence</dt><dd>What a detector does to the phase relationship between two paths: scrambles it, turning a quantum superposition into an ordinary either-or.</dd></div>
+      <div class="gloss-item"><dt>complementarity</dt><dd>Bohr's principle that wave behavior (fringes) and particle behavior (a definite path) are two views of the same system that can't both be had in full.</dd></div>
+      <div class="gloss-item"><dt>quantum eraser</dt><dd>A setup that tags which-path information and then scrambles the tag before it's read. Doing so restores the fringes, a result that turns on information, not force.</dd></div>
+      <div class="gloss-item"><dt>fringe visibility (V)</dt><dd>How sharp the interference bands are, from 0 to 1. Englert's duality relation ties it to path knowledge D by V² + D² ≤ 1: you can trade one for the other, never keep both at their maximum.</dd></div>
+    </dl>
+  </details>
+
+  <p class="lab-note">Simulation units are scaled for visibility, not laboratory scale. The physics, Fraunhofer diffraction and two-path interference, is real; the slit sizes and distances are chosen so the fringes are easy to see on screen.</p>
+</section>
+
+<style>
+.lab-intro { max-width: 42rem; margin-bottom: 3rem; }
+.lab-intro .lead { font-size: 1.3rem; line-height: 1.55; color: var(--ice); margin: 0 0 1.2em; }
+.lab-intro p { margin: 0 0 1.2em; }
+.lab-intro .inside-link { margin-top: 1.5rem; color: var(--mist); }
+
+.lab { max-width: 68rem; }
+.lab-layout { display: grid; grid-template-columns: 1fr 19rem; gap: 1.5rem; align-items: start; }
+@media (max-width: 60rem) { .lab-layout { grid-template-columns: 1fr; } }
+
+.lab-stage, .lab-controls, .lab-explain, .lab-glossary {
+  border: 1px solid rgba(207, 230, 255, .12);
+  border-radius: 6px;
+  background: rgba(13, 27, 54, .6);
+}
+.lab-stage { padding: 1.1rem 1.1rem 1.3rem; }
+.lab-controls { padding: 1.3rem; display: flex; flex-direction: column; gap: 1.2rem; }
+
+.lab-tabs { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.lab-tab {
+  font: inherit; font-size: .82rem; font-weight: 700;
+  padding: .5rem .9rem; border-radius: 999px; border: 1px solid rgba(207, 230, 255, .18);
+  background: var(--deep); color: var(--mist); cursor: pointer;
+}
+.lab-tab[aria-selected="true"] { background: var(--ember); color: var(--deep); border-color: var(--ember); }
+.lab-tab:hover { color: var(--ice); }
+.lab-tab:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+
+canvas#labScene { display: block; width: 100%; aspect-ratio: 900 / 440; border-radius: 4px; background: rgba(8, 18, 38, .9); border: 1px solid rgba(207, 230, 255, .1); }
+
+.lab-readouts { display: flex; flex-wrap: wrap; gap: 1.1rem; margin-top: 1rem; font-size: .82rem; }
+.lab-readout { display: flex; flex-direction: column; gap: .15rem; min-width: 7.5em; }
+.lab-readout .k { color: var(--mist); letter-spacing: .04em; text-transform: uppercase; font-size: .68rem; }
+.lab-readout .v { font-size: .98rem; font-weight: 700; color: var(--paper); }
+.mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+
+.lab-ctl { display: flex; flex-direction: column; gap: .5rem; }
+.lab-ctl label { display: flex; justify-content: space-between; font-size: .82rem; color: var(--mist); gap: .5rem; }
+.lab-ctl label .val { color: var(--paper); font-weight: 700; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.lab-ctl input[type="range"] { width: 100%; accent-color: var(--ember); }
+
+.lab-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; }
+.lab-btn {
+  font: inherit; font-weight: 700; font-size: .82rem;
+  padding: .6rem .7rem; border-radius: 4px; border: 1px solid rgba(207, 230, 255, .18);
+  background: var(--deep); color: var(--paper); cursor: pointer;
+}
+.lab-btn:hover { border-color: var(--ember); }
+.lab-btn-primary { background: var(--ember); color: var(--deep); border-color: var(--ember); }
+.lab-btn:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+
+.lab-legend { display: flex; flex-direction: column; gap: .4rem; font-size: .78rem; color: var(--mist); }
+.lab-legend .row { display: flex; align-items: center; gap: .55rem; }
+.lab-legend .swatch { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+
+.lab-explain { margin-top: 1.5rem; padding: 1.4rem 1.5rem; }
+.lab-explain h2 { margin: 0 0 .6rem; font-size: 1.3rem; }
+.lab-explain p { color: var(--mist); line-height: 1.6; font-size: .95rem; margin: .6rem 0; max-width: 54rem; }
+.lab-explain p strong { color: var(--paper); }
+.lab-duality { display: flex; gap: 1.6rem; flex-wrap: wrap; margin-top: .8rem; padding-top: .8rem; border-top: 1px dashed rgba(207, 230, 255, .14); }
+.lab-duality .lab-readout .v { color: var(--ember); }
+
+.lab-glossary { margin-top: 1.5rem; padding: 0 1.5rem; }
+.lab-glossary summary { cursor: pointer; padding: 1rem 0; font-weight: 700; color: var(--ice); }
+.lab-gloss-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.2rem; padding-bottom: 1.3rem; }
+.lab-gloss-grid dt { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .85rem; color: var(--ember); margin-bottom: .3rem; }
+.lab-gloss-grid dd { margin: 0; color: var(--mist); font-size: .87rem; line-height: 1.5; }
+
+.lab-note { max-width: 54rem; margin-top: 1.5rem; font-size: .85rem; color: var(--mist); }
+</style>
+
+<script>
+(function(){
+  "use strict";
+  var canvas = document.getElementById('labScene');
+  var ctx = canvas.getContext('2d');
+  var W = 900, H = 440, DPR = 2;
+  canvas.width = W*DPR; canvas.height = H*DPR;
+  ctx.scale(DPR,DPR);
+
+  var sourceX = 60, barrierX = 290, screenX = 700, centerY = H/2;
+  var screenHalf = 165;
+  var L = 420;
+
+  var state = { variant:'single', d:64, a:6, lam:550, vis:1, count:0 };
+
+  var bins = 110, binCounts = new Array(bins).fill(0);
+  var dotCanvas = document.createElement('canvas');
+  dotCanvas.width = W*DPR; dotCanvas.height = H*DPR;
+  var dctx = dotCanvas.getContext('2d'); dctx.scale(DPR,DPR);
+
+  function sinc(t){ return t===0 ? 1 : Math.sin(t)/t; }
+
+  function envelope(x){
+    var beta = Math.PI * state.a * x / (state.lam * L);
+    var s = sinc(beta);
+    return s*s;
+  }
+  function phi(x){ return Math.PI * state.d * x / (state.lam * L); }
+
+  function intensity(x){
+    var env = envelope(x);
+    if (state.variant === 'single') return env;
+    var cosphi2 = Math.pow(Math.cos(phi(x)),2);
+    if (state.variant === 'double') return env * cosphi2;
+    if (state.variant === 'whichpath') return env * 0.5;
+    if (state.variant === 'eraser'){
+      var v = state.vis;
+      return env * (0.5 + 0.5*v*Math.cos(2*phi(x)));
+    }
+    return env;
+  }
+
+  var cdf = [], cdfX = [], cdfReady = false;
+  function buildCDF(){
+    var n = 400, sum = 0;
+    cdf = new Array(n); cdfX = new Array(n);
+    for (var i=0;i<n;i++){
+      var x = -screenHalf + (i+0.5)*(2*screenHalf/n);
+      var v = Math.max(intensity(x), 0);
+      sum += v;
+      cdf[i] = sum; cdfX[i] = x;
+    }
+    for (var j=0;j<n;j++) cdf[j] /= sum;
+    cdfReady = true;
+  }
+  function sampleX(){
+    if (!cdfReady) buildCDF();
+    var r = Math.random();
+    var lo=0, hi=cdf.length-1;
+    while (lo<hi){ var mid=(lo+hi)>>1; if (cdf[mid]<r) lo=mid+1; else hi=mid; }
+    var jitter = (Math.random()-0.5) * (2*screenHalf/cdf.length);
+    return cdfX[lo] + jitter;
+  }
+
+  function wavelengthColor(nm){
+    var r,g,b;
+    if (nm>=380 && nm<440){ r=-(nm-440)/(440-380); g=0; b=1; }
+    else if (nm<490){ r=0; g=(nm-440)/(490-440); b=1; }
+    else if (nm<510){ r=0; g=1; b=-(nm-510)/(510-490); }
+    else if (nm<580){ r=(nm-510)/(580-510); g=1; b=0; }
+    else if (nm<645){ r=1; g=-(nm-645)/(645-580); b=0; }
+    else if (nm<=780){ r=1; g=0; b=0; }
+    else { r=0; g=0; b=0; }
+    var f=1;
+    if (nm>700) f=0.3+0.7*(780-nm)/(780-700);
+    else if (nm<420) f=0.3+0.7*(nm-380)/(420-380);
+    r=Math.round(255*Math.pow(r*f,0.8)); g=Math.round(255*Math.pow(g*f,0.8)); b=Math.round(255*Math.pow(b*f,0.8));
+    return 'rgb('+r+','+g+','+b+')';
+  }
+
+  var lamps = { left:0, right:0 };
+  var flights = [];
+
+  function resetAccumulation(){
+    binCounts = new Array(bins).fill(0);
+    state.count = 0;
+    dctx.clearRect(0,0,W,H);
+    document.getElementById('labCount').textContent = '0';
+  }
+
+  function slitYs(){
+    if (state.variant === 'single') return [0];
+    return [-state.d/2, state.d/2];
+  }
+
+  function fireOne(animated){
+    var x = sampleX();
+    var ys = slitYs();
+    var chosen = ys.length===1 ? 0 : (Math.random()<0.5?0:1);
+    var slitY = ys[chosen];
+    var showLamp = (state.variant==='whichpath') || (state.variant==='eraser' && state.vis<0.999);
+    if (showLamp){ if (chosen===0) lamps.left=1; else lamps.right=1; if(ys.length===1){lamps.left=1;} }
+
+    if (animated){
+      flights.push({ t0:performance.now(), dur:420, slitY:slitY, landX:x, bothSlits:(ys.length===2 && !showLamp), ys:ys });
+    } else {
+      registerHit(x);
+    }
+  }
+
+  function registerHit(x){
+    state.count++;
+    var idx = Math.floor((x+screenHalf)/(2*screenHalf)*bins);
+    idx = Math.max(0, Math.min(bins-1, idx));
+    binCounts[idx]++;
+    var py = centerY + x;
+    var px = screenX + Math.random()*10;
+    dctx.globalCompositeOperation = 'lighter';
+    dctx.beginPath();
+    dctx.fillStyle = wavelengthColor(state.lam);
+    dctx.globalAlpha = 0.55;
+    dctx.arc(px, py, 1.3, 0, Math.PI*2);
+    dctx.fill();
+    dctx.globalAlpha = 1;
+    dctx.globalCompositeOperation = 'source-over';
+    document.getElementById('labCount').textContent = state.count;
+  }
+
+  function fireMany(n){
+    for (var i=0;i<n;i++) fireOne(false);
+  }
+
+  function drawScene(now){
+    ctx.clearRect(0,0,W,H);
+    var color = wavelengthColor(state.lam);
+    var cssBorder = 'rgba(207,230,255,.22)';
+    var cssAccent = getComputedStyle(document.documentElement).getPropertyValue('--ember').trim() || '#F2A65A';
+    var cssAccent2 = getComputedStyle(document.documentElement).getPropertyValue('--ice').trim() || '#CFE6FF';
+    var cssLamp = cssAccent;
+
+    ctx.strokeStyle = color; ctx.globalAlpha = 0.18; ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.moveTo(sourceX, centerY); ctx.lineTo(barrierX, centerY); ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    var grad = ctx.createRadialGradient(sourceX, centerY, 1, sourceX, centerY, 16);
+    grad.addColorStop(0, color); grad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(sourceX, centerY, 16, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = color; ctx.beginPath(); ctx.arc(sourceX, centerY, 5, 0, Math.PI*2); ctx.fill();
+
+    var ys = slitYs();
+    ctx.fillStyle = cssBorder;
+    var barrierTop = centerY - 150, barrierBot = centerY + 150;
+    var segs = [];
+    var half_a = state.a/2;
+    if (ys.length===1){
+      segs = [[barrierTop, centerY-half_a],[centerY+half_a, barrierBot]];
+    } else {
+      segs = [[barrierTop, ys[0]+centerY-half_a],[ys[0]+centerY+half_a, ys[1]+centerY-half_a],[ys[1]+centerY+half_a, barrierBot]];
+    }
+    segs.forEach(function(s){ ctx.fillRect(barrierX-4, s[0], 8, s[1]-s[0]); });
+
+    ys.forEach(function(sy, i){
+      var lx = barrierX - 24, ly = centerY + sy;
+      var lvl = i===0 ? lamps.left : lamps.right;
+      if (lvl>0.01){
+        var lg = ctx.createRadialGradient(lx,ly,1,lx,ly,14);
+        lg.addColorStop(0, cssLamp); lg.addColorStop(1,'rgba(0,0,0,0)');
+        ctx.globalAlpha = lvl; ctx.fillStyle = lg;
+        ctx.beginPath(); ctx.arc(lx,ly,14,0,Math.PI*2); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      ctx.fillStyle = lvl>0.05 ? cssLamp : cssBorder;
+      ctx.beginPath(); ctx.arc(lx,ly,3.2,0,Math.PI*2); ctx.fill();
+    });
+    if (lamps.left>0) lamps.left = Math.max(0, lamps.left-0.018);
+    if (lamps.right>0) lamps.right = Math.max(0, lamps.right-0.018);
+
+    flights = flights.filter(function(f){
+      var t = (now - f.t0)/f.dur;
+      if (t>=1){ registerHit(f.landX); return false; }
+      var sx = barrierX, sy = centerY + f.slitY;
+      var ex = screenX, ey = centerY + f.landX;
+      var x = sx + (ex-sx)*t, y = sy + (ey-sy)*t;
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.arc(x,y,2.6,0,Math.PI*2); ctx.fill();
+      if (f.bothSlits){
+        var sy2 = centerY + (f.ys[0]===f.slitY ? f.ys[1] : f.ys[0]);
+        var x2 = sx + (ex-sx)*t, y2 = sy2 + (ey-sy2)*t;
+        ctx.globalAlpha = 0.35;
+        ctx.beginPath(); ctx.arc(x2,y2,2.2,0,Math.PI*2); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      return true;
+    });
+
+    ctx.strokeStyle = cssBorder; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(screenX, centerY-screenHalf-10); ctx.lineTo(screenX, centerY+screenHalf+10); ctx.stroke();
+
+    ctx.drawImage(dotCanvas, 0, 0, W, H);
+
+    var histX0 = screenX + 16, histW = W - histX0 - 16;
+    var maxCount = Math.max(1, Math.max.apply(null, binCounts));
+    ctx.fillStyle = cssAccent; ctx.globalAlpha = 0.55;
+    for (var b=0; b<bins; b++){
+      var y0 = centerY - screenHalf + b*(2*screenHalf/bins);
+      var bh = (2*screenHalf/bins);
+      var bw = (binCounts[b]/maxCount) * histW;
+      ctx.fillRect(histX0, y0, bw, bh*0.85);
+    }
+    ctx.globalAlpha = 1;
+
+    if (!cdfReady) buildCDF();
+    var maxI = 0;
+    for (var k=0;k<400;k++){ var vv = intensity(cdfX[k]); if (vv>maxI) maxI = vv; }
+    ctx.beginPath(); ctx.strokeStyle = cssAccent2; ctx.lineWidth = 2;
+    for (var m=0;m<400;m++){
+      var xx = cdfX[m], yy = centerY + xx;
+      var ival = intensity(xx)/maxI * histW;
+      if (m===0) ctx.moveTo(histX0+ival, yy); else ctx.lineTo(histX0+ival, yy);
+    }
+    ctx.stroke();
+
+    requestAnimationFrame(drawScene);
+  }
+  requestAnimationFrame(drawScene);
+
+  function fmtFormula(){
+    if (state.variant==='single') return 'I(x) = sinc²(πax/λL)';
+    if (state.variant==='double') return 'I(x) = sinc² · cos²(πdx/λL)';
+    if (state.variant==='whichpath') return 'I(x) = sinc² · ⟨cos²⟩ = ½·sinc²';
+    return 'I(x) = sinc²·[½+½V·cos(2πdx/λL)]';
+  }
+
+  var EXPLAIN = {
+    single: {
+      title: 'One slit: a baseline',
+      body: [
+        'With only one slit open there is no second path to compare against, so there is nothing to interfere with. Each particle\'s amplitude spreads out from the single opening and lands somewhere on the screen according to a <strong>diffraction</strong> pattern: a bright central band flanked by faint side bands, set by the slit width <strong>a</strong> and the wavelength <strong>λ</strong>.',
+        'This is the control case. Everything below is measured against it.'
+      ]
+    },
+    double: {
+      title: 'Two slits, nothing watching: interference',
+      body: [
+        'Open a second slit and leave both unobserved, and each particle\'s <strong>probability amplitude</strong> passes through both slits at once, a literal <strong>superposition</strong> of two paths. The two amplitudes recombine on the screen, and because they are complex numbers rather than plain probabilities, they can reinforce or cancel depending on the tiny difference in path length to each point.',
+        'Fire particles one at a time and watch: each dot lands in what looks like a random spot. Only after hundreds accumulate does the fringe pattern emerge, bright and dark bands where the two amplitudes added or canceled. No single particle chose a band; the pattern belongs to the whole ensemble.'
+      ]
+    },
+    whichpath: {
+      title: 'Add a detector: the fringes vanish',
+      body: [
+        'Put a detector at each slit, just enough to record which one a particle used, and the fringes disappear. Each lamp flashes to say: this particle had a definite path. The moment that <strong>which-path information</strong> exists anywhere in the physical world, whether or not anyone reads it, the two amplitudes stop being able to interfere. The screen shows the plain sum of two single-slit diffraction patterns: one broad hump, no banding.',
+        'This is <strong>decoherence</strong> in its simplest form: interaction with the detector scrambles the fixed phase relationship between the two paths, and a quantum superposition collapses into an ordinary classical either-or. It is also Bohr\'s <strong>complementarity</strong> on display: knowing the path and seeing the wave pattern are mutually exclusive, not two facts held at once.'
+      ]
+    },
+    eraser: {
+      title: 'The quantum eraser: information, not disturbance',
+      body: [
+        'Here the detector still tags which-path information at the slits, exactly as before, but that tag can be scrambled before it's ever read. Slide <strong>eraser efficiency</strong> down from 100% and watch: the fringes fade toward the single broad hump as more which-path information survives, and climb back as more is erased. At full erasure the pattern is indistinguishable from the plain double-slit case.',
+        'Nothing about the particles\' physical trajectories changes as you move the slider. What changes is only whether a record of which slit still exists to be read, anywhere, by anyone. Interference is a statement about available information, not about how hard the detector nudged the particle.'
+      ]
+    }
+  };
+
+  function renderExplain(){
+    var e = EXPLAIN[state.variant];
+    var html = '<h2>'+e.title+'</h2>' + e.body.map(function(p){return '<p>'+p+'</p>';}).join('');
+    if (state.variant==='eraser'){
+      var V = state.vis, D = Math.sqrt(Math.max(0,1-V*V));
+      html += '<div class="lab-duality">'+
+        '<div class="lab-readout"><span class="k">Visibility V</span><span class="v">'+V.toFixed(2)+'</span></div>'+
+        '<div class="lab-readout"><span class="k">Path knowledge D</span><span class="v">'+D.toFixed(2)+'</span></div>'+
+        '<div class="lab-readout"><span class="k">V² + D²</span><span class="v">'+(V*V+D*D).toFixed(2)+'</span></div>'+
+        '</div>';
+    }
+    document.getElementById('labExplain').innerHTML = html;
+  }
+
+  function syncUI(){
+    document.querySelectorAll('.lab-tab').forEach(function(t){
+      t.setAttribute('aria-selected', t.dataset.variant===state.variant ? 'true':'false');
+    });
+    document.getElementById('labVD').textContent = state.d;
+    document.getElementById('labVA').textContent = state.a;
+    document.getElementById('labVL').textContent = state.lam + ' nm';
+    document.getElementById('labVV').textContent = Math.round(state.vis*100)+'%';
+    document.getElementById('labFormula').textContent = fmtFormula();
+    document.getElementById('labPath').textContent = (state.variant==='whichpath' || (state.variant==='eraser' && state.vis<0.999)) ? 'Yes' : 'No';
+    document.getElementById('labVisWrap').hidden = state.variant!=='eraser';
+    if (state.variant==='eraser') document.getElementById('labVis').textContent = state.vis.toFixed(2);
+    document.getElementById('labVisGroup').hidden = state.variant!=='eraser';
+    renderExplain();
+  }
+
+  function onParamsChanged(){
+    cdfReady = false;
+    resetAccumulation();
+    syncUI();
+  }
+
+  document.querySelectorAll('.lab-tab').forEach(function(t){
+    t.addEventListener('click', function(){
+      state.variant = t.dataset.variant;
+      onParamsChanged();
+    });
+  });
+  document.getElementById('labDSep').addEventListener('input', function(e){ state.d = +e.target.value; onParamsChanged(); });
+  document.getElementById('labAWid').addEventListener('input', function(e){ state.a = +e.target.value; onParamsChanged(); });
+  document.getElementById('labLam').addEventListener('input', function(e){ state.lam = +e.target.value; onParamsChanged(); });
+  document.getElementById('labVisSlider').addEventListener('input', function(e){ state.vis = +e.target.value/100; onParamsChanged(); });
+
+  document.getElementById('labFire1').addEventListener('click', function(){ fireOne(true); });
+  document.getElementById('labFire50').addEventListener('click', function(){ fireMany(50); });
+  document.getElementById('labReset').addEventListener('click', resetAccumulation);
+
+  var playing = false, playTimer = null;
+  document.getElementById('labPlay').addEventListener('click', function(){
+    playing = !playing;
+    this.textContent = playing ? '⏸ Pause' : '▶ Auto-fire';
+    this.classList.toggle('lab-btn-primary', !playing);
+    if (playing){
+      playTimer = setInterval(function(){ fireOne(true); }, 140);
+    } else {
+      clearInterval(playTimer);
+    }
+  });
+
+  document.querySelector('.lab-tab[data-variant="single"]').click();
+})();
+</script>
